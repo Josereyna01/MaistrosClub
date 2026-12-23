@@ -1,0 +1,39 @@
+{%- comment -%}
+  Caja lateral de las políticas (/policies/...): ayuda + links a las otras políticas.
+  Shopify pinta el contenido; esto se agrega después desde layout/theme.liquid.
+{%- endcomment -%}
+{%- liquid
+  assign mai_pols = ''
+  if shop.shipping_policy != blank
+    assign mai_pols = mai_pols | append: shop.shipping_policy.url | append: '::Política de envío||'
+  endif
+  if shop.refund_policy != blank
+    assign mai_pols = mai_pols | append: shop.refund_policy.url | append: '::Cambios y reembolsos||'
+  endif
+  if shop.privacy_policy != blank
+    assign mai_pols = mai_pols | append: shop.privacy_policy.url | append: '::Política de privacidad||'
+  endif
+  if shop.terms_of_service != blank
+    assign mai_pols = mai_pols | append: shop.terms_of_service.url | append: '::Términos del servicio||'
+  endif
+  assign mai_pols = mai_pols | split: '||'
+-%}
+<aside class="mai-policy-aside" aria-labelledby="MaiPolicyHelp">
+  <div class="mai-policy-aside__card">
+    <img class="mai-policy-aside__mai" src="{{ 'mai-personaje-relleno.png' | asset_url }}" alt="" width="480" height="406" loading="lazy">
+    <p class="mai-policy-aside__kicker">Ayuda</p>
+    <h2 class="mai-policy-aside__title" id="MaiPolicyHelp">¿Te quedó alguna duda?</h2>
+    <p class="mai-policy-aside__text">Escríbenos y te ayudamos con tu pedido.</p>
+    <a class="mai-policy-aside__btn" href="/pages/contact">Contáctanos <span aria-hidden="true">→</span></a>
+    {%- if mai_pols.size > 1 -%}
+      <ul class="mai-policy-aside__list" role="list">
+        {%- for pair in mai_pols -%}
+          {%- assign kv = pair | split: '::' -%}
+          {%- if request.path != kv[0] -%}
+            <li><a href="{{ kv[0] }}"><span>{{ kv[1] }}</span><span aria-hidden="true">→</span></a></li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</aside>

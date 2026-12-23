@@ -1,0 +1,92 @@
+{%- comment -%}
+  Colores del mismo modelo.
+  Cada color es un producto aparte, nombrado "Modelo – Color" (p. ej. "Leggings – Negro").
+  Se buscan los hermanos con el mismo "Modelo" en las colecciones del producto
+  y se muestran como miniaturas que llevan a cada producto.
+  Si hay dos productos con el mismo color, gana el que tiene stock.
+
+  Uso: {%- render 'mai-color-siblings', product: product -%}
+{%- endcomment -%}
+{%- liquid
+  assign sep = ' – '
+  unless product.title contains sep
+    assign sep = ' - '
+  endunless
+  assign show_sibs = false
+  if product.title contains sep
+  assign base = product.title | split: sep | first | strip
+  assign base_prefix = base | append: sep
+  assign own_color = product.title | remove_first: base_prefix | strip
+  assign own_key = own_color | handleize
+
+  assign seen_handles = '|' | append: product.handle | append: '|'
+  assign seen_colors = '|' | append: own_key | append: '|'
+  assign sibs_available = ''
+  assign sibs_soldout = ''
+  assign scanned = 0
+
+  for c in product.collections
+    if c.products_count > 60 or scanned >= 8
+      continue
+    endif
+    assign scanned = scanned | plus: 1
+    for p in c.products
+      assign p_mark = '|' | append: p.handle | append: '|'
+      if seen_handles contains p_mark
+        continue
+      endif
+      assign p_base = p.title | split: sep | first | strip
+      if p_base != base or p.title == p_base
+        continue
+      endif
+      assign seen_handles = seen_handles | append: p.handle | append: '|'
+      if p.available
+        assign sibs_available = sibs_available | append: p.handle | append: ','
+      else
+        assign sibs_soldout = sibs_soldout | append: p.handle | append: ','
+      endif
+    endfor
+  endfor
+
+  assign sib_list = sibs_available | append: sibs_soldout | split: ','
+  if sib_list.size > 0
+    assign show_sibs = true
+  endif
+  endif
+
+  assign option_label = 'Color'
+  if base contains 'Guante'
+    assign option_label = 'Mano'
+  endif
+-%}
+{%- if show_sibs -%}
+<div class="mai-siblings" role="group" aria-label="{{ option_label }}">
+  <p class="mai-siblings__label">{{ option_label }}: <span>{{ own_color }}</span></p>
+  <ul class="mai-siblings__list">
+    <li>
+      <span class="mai-sib is-current{% unless product.available %} is-soldout{% endunless %}" aria-current="true" title="{{ own_color | escape }}">
+        {%- if product.featured_image -%}
+          {{ product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: own_color, class: 'mai-sib__img', width: 56, height: 56 }}
+        {%- endif -%}
+        <span class="visually-hidden">{{ own_color }} (seleccionado)</span>
+      </span>
+    </li>
+    {%- for h in sib_list -%}
+      {%- assign p = all_products[h] -%}
+      {%- if p == blank or p.id == nil -%}{%- continue -%}{%- endif -%}
+      {%- assign p_color = p.title | remove_first: base_prefix | strip -%}
+      {%- assign p_key = p_color | handleize | prepend: '|' | append: '|' -%}
+      {%- if seen_colors contains p_key -%}{%- continue -%}{%- endif -%}
+      {%- assign seen_colors = seen_colors | append: p_key -%}
+      <li>
+        <a class="mai-sib{% unless p.available %} is-soldout{% endunless %}" href="{{ p.url }}" title="{{ p_color | escape }}{% unless p.available %} (agotado){% endunless %}">
+          {%- if p.featured_image -%}
+            {{ p.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '', class: 'mai-sib__img', width: 56, height: 56 }}
+          {%- endif -%}
+          <span class="visually-hidden">{{ p_color }}{% unless p.available %} (agotado){% endunless %}</span>
+        </a>
+      </li>
+    {%- endfor -%}
+  </ul>
+</div>
+{%- endif -%}

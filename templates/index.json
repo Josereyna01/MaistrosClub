@@ -1,0 +1,415 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "marquee_miFViH": {
+      "type": "marquee",
+      "disabled": true,
+      "name": "Marquee",
+      "settings": {
+        "text": "OFERTAS",
+        "repeat_text": true,
+        "link": "shopify://collections/ofertas",
+        "text_size": "text-sm",
+        "font": "body",
+        "speed": 110,
+        "direction": "reverse",
+        "color_scheme": "secondary"
+      }
+    },
+    "slideshow_jUnahk": {
+      "type": "slideshow",
+      "blocks": {
+        "slide_VBamz3": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/6274F17D-CB4B-4C77-89BC-BAFDF646B3D9.jpg",
+            "image_mobile": "shopify://shop_images/6274F17D-CB4B-4C77-89BC-BAFDF646B3D9.jpg",
+            "indent_image": false,
+            "title": "Nueva Colección",
+            "text": "<p>Checa la nueva merch</p>",
+            "content_position": "justify-start items-end text-left",
+            "content_width_desktop": "lg:w-2/3",
+            "text_color": "white",
+            "cta_link": "shopify://collections/invierno-coleccion",
+            "cta_text": "Ver colección",
+            "cta_style": "button"
+          }
+        },
+        "slide_VnEtFV": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/home-b1.png",
+            "image_mobile": "shopify://shop_images/home-b1.png",
+            "indent_image": false,
+            "title": "Ofertas",
+            "text": "<p>Checa nuestra nueva sección</p>",
+            "content_position": "justify-start items-end text-left",
+            "content_width_desktop": "lg:w-full",
+            "text_color": "white",
+            "cta_link": "shopify://collections/ofertas",
+            "cta_text": "Ver ofertas",
+            "cta_style": "button"
+          }
+        },
+        "slide_rmLDdE": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/52E43260-5A48-45F6-BA39-3DBB4337348C.jpg",
+            "image_mobile": "shopify://shop_images/52E43260-5A48-45F6-BA39-3DBB4337348C.jpg",
+            "indent_image": false,
+            "title": "Polos",
+            "text": "<p>Para verte bien en el jale y en el juego.</p>",
+            "content_position": "justify-start items-end text-left",
+            "content_width_desktop": "lg:w-2/3",
+            "text_color": "white",
+            "cta_link": "shopify://collections/polos",
+            "cta_text": "Ver polos",
+            "cta_style": "button"
+          }
+        }
+      },
+      "block_order": [
+        "slide_VBamz3",
+        "slide_VnEtFV",
+        "slide_rmLDdE"
+      ],
+      "custom_css": [
+        "svg {width: 20px;}",
+        "@media (min-width: 600px) and (max-width: 1023px) {.font-heading {font-size: 4rem; }}"
+      ],
+      "name": "Slideshow",
+      "settings": {
+        "color_scheme": "primary",
+        "height": "full_screen",
+        "heading_size": "text-2xl lg:text-5xl",
+        "auto_rotate": false,
+        "slide_speed": "5000"
+      }
+    },
+    "rich_text_NwAqWt": {
+      "type": "rich-text",
+      "disabled": true,
+      "settings": {
+        "title": "LUCE FRESCO EN EL CAMPO",
+        "heading_size_mobile": "text-2xl",
+        "heading_size_desktop": "lg:text-5xl",
+        "text": "",
+        "text_size_mobile": "text-2xl",
+        "text_size_desktop": "lg:text-5xl",
+        "font": "body",
+        "text_alignment": "text-left",
+        "cta_link": "",
+        "cta_text": "",
+        "cta_style": "link",
+        "desktop_width": "full",
+        "desktop_alignment": "left",
+        "color_scheme": "primary"
+      }
+    },
+    "296920db-ecad-4156-95fd-3da1bd3e3d6a": {
+      "type": "featured-collection",
+      "disabled": true,
+      "custom_css": [
+        "h2 {letter-spacing: 0 !important;}"
+      ],
+      "settings": {
+        "title": "Nueva colección 2025",
+        "collection": "lentes-2025",
+        "grid": 3,
+        "rows": 2,
+        "grid_mobile": "2",
+        "show_view_all": false,
+        "color_scheme": "primary"
+      }
+    },
+    "fba319f4-2802-4fe4-9ec6-90f03edc39b0": {
+      "type": "collection-list",
+      "blocks": {
+        "collection_dhKUaa": {
+          "type": "collection",
+          "settings": {
+            "collection": "mujeres",
+            "indent_image": false,
+            "color_scheme": "primary",
+            "content_position": "justify-start items-end text-left",
+            "text_color": "white"
+          }
+        },
+        "template--20712962031926__fba319f4-2802-4fe4-9ec6-90f03edc39b0-collection-2": {
+          "type": "collection",
+          "settings": {
+            "collection": "hombres",
+            "indent_image": false,
+            "color_scheme": "primary",
+            "content_position": "justify-start items-end text-left",
+            "text_color": "white"
+          }
+        },
+        "34d72f11-66c3-4936-908d-0ce7d44fbb2a": {
+          "type": "collection",
+          "settings": {
+            "collection": "accesorios",
+            "indent_image": false,
+            "color_scheme": "primary",
+            "content_position": "justify-start items-end text-left",
+            "text_color": "white"
+          }
+        }
+      },
+      "block_order": [
+        "collection_dhKUaa",
+        "template--20712962031926__fba319f4-2802-4fe4-9ec6-90f03edc39b0-collection-2",
+        "34d72f11-66c3-4936-908d-0ce7d44fbb2a"
+      ],
+      "custom_css": [
+        "svg {width: 20px;}",
+        "h2 {letter-spacing: 0 !important;}"
+      ],
+      "settings": {
+        "title": "ENCUENTRA LO TUYO",
+        "text_size": "text-2xl lg:text-3xl",
+        "crop": "1",
+        "color_scheme": "primary"
+      }
+    },
+    "featured_collection_zHX99t": {
+      "type": "featured-collection",
+      "disabled": true,
+      "name": "Featured collection",
+      "settings": {
+        "title": "Lo nuevo en hombres",
+        "collection": "hombres",
+        "grid": 5,
+        "rows": 1,
+        "grid_mobile": "2",
+        "show_view_all": false,
+        "color_scheme": "primary"
+      }
+    },
+    "f0a4380d-7341-408d-a4de-23e596fd24ab": {
+      "type": "rich-text",
+      "disabled": true,
+      "settings": {
+        "title": "HACEMOS Ropa y accesorios para verte bien en el jale y en el juego.",
+        "heading_size_mobile": "text-2xl",
+        "heading_size_desktop": "lg:text-4xl",
+        "text": "",
+        "text_size_mobile": "text-2xl",
+        "text_size_desktop": "lg:text-4xl",
+        "font": "body",
+        "text_alignment": "text-left",
+        "cta_link": "",
+        "cta_text": "",
+        "cta_style": "link",
+        "desktop_width": "full",
+        "desktop_alignment": "left",
+        "color_scheme": "primary"
+      }
+    },
+    "featured_collection_tzACER": {
+      "type": "featured-collection",
+      "disabled": true,
+      "name": "Featured collection",
+      "settings": {
+        "title": "Lo nuevo en mujeres",
+        "collection": "mujeres",
+        "grid": 5,
+        "rows": 1,
+        "grid_mobile": "2",
+        "show_view_all": false,
+        "color_scheme": "primary"
+      }
+    },
+    "b8176ce1-b360-4c14-a2a8-b6ece450148a": {
+      "type": "image-with-text-overlay",
+      "custom_css": [
+        "svg {width: 20px;}",
+        "@media (min-width: 600px) and (max-width: 1023px) {.font-heading {font-size: 4rem; } .p-4 {padding-bottom: 4rem; }}"
+      ],
+      "settings": {
+        "image": "shopify://shop_images/MAI_Home-Banner02_DESKTOP.jpg",
+        "image_mobile": "shopify://shop_images/MAI_Home-Banner02_MOVIL.jpg",
+        "indent_image": false,
+        "height": "natural",
+        "title": "Tengo Juego",
+        "heading_size": "text-2xl lg:text-5xl",
+        "text": "<p>Cancelen todo. Cuando hay juego, no hay excepciones. Hay junta en el campo y traemos el swag para el momento sagrado de la semana.&nbsp;</p>",
+        "content_position": "justify-start items-end text-left",
+        "content_width_desktop": "lg:w-2/3",
+        "text_color": "tertiary",
+        "background_color": "primary",
+        "cta_link": "shopify://collections/all",
+        "cta_text": "Encuentra tu fit",
+        "cta_style": "button"
+      }
+    },
+    "431c626a-0828-47a4-b7df-14e8fd0a8538": {
+      "type": "image-with-text-overlay",
+      "disabled": true,
+      "custom_css": [
+        "svg {width: 20px;}",
+        "@media (min-width: 600px) and (max-width: 1023px) {.font-heading {font-size: 4rem; } .p-4 {padding-bottom: 4rem; }}"
+      ],
+      "settings": {
+        "image": "shopify://shop_images/MAI_Home-Banner04_DESKTOP.jpg",
+        "image_mobile": "shopify://shop_images/MAI_Home-Banner04_MOVIL.jpg",
+        "indent_image": false,
+        "height": "natural",
+        "title": "Para los todo terreno",
+        "heading_size": "text-2xl lg:text-5xl",
+        "text": "<p>Nuestra marca es para entrarle a todo, del Golf al Pádel y de Surfear nos vamos a pescar. Inspirados en la Baja y en el sudor de quien más lo intenta.</p>",
+        "content_position": "justify-start items-center text-left",
+        "content_width_desktop": "lg:w-2/3",
+        "text_color": "tertiary",
+        "background_color": "primary",
+        "cta_link": "shopify://pages/nosotros",
+        "cta_text": "Somos Maistros",
+        "cta_style": "button"
+      }
+    },
+    "marquee": {
+      "type": "marquee",
+      "settings": {
+        "style": "manifesto",
+        "subtext": "Ropa y accesorios para verte bien en el jale y en el juego.",
+        "link_text": "Encuentra tu fit",
+        "text": "¿Cuál es la prisa?",
+        "repeat_text": true,
+        "link": "shopify://collections/all",
+        "text_size": "text-2xl",
+        "font": "heading",
+        "speed": 60,
+        "direction": "",
+        "color_scheme": "secondary"
+      }
+    },
+    "6f973322-f011-49cd-81d4-6d10e6ecc974": {
+      "type": "rich-text",
+      "disabled": true,
+      "custom_css": [
+        "section > div {padding: 2rem;}",
+        "p {font-size: 1.7rem; @media (min-width: 1024px) {font-size: 2rem; }}",
+        ".p-4 {padding: 2rem 1rem;}"
+      ],
+      "settings": {
+        "title": "",
+        "heading_size_mobile": "text-2xl",
+        "heading_size_desktop": "lg:text-2xl",
+        "text": "<p>NUESTROS COMPAS</p>",
+        "text_size_mobile": "text-2xl",
+        "text_size_desktop": "lg:text-5xl",
+        "font": "body",
+        "text_alignment": "text-left",
+        "cta_link": "",
+        "cta_text": "",
+        "cta_style": "link",
+        "desktop_width": "full",
+        "desktop_alignment": "left",
+        "color_scheme": "primary"
+      }
+    },
+    "d84787ac-e382-4e9e-af5b-36a225f9fcd8": {
+      "type": "image-with-text-overlay",
+      "custom_css": [
+        "svg {width: 20px;}"
+      ],
+      "settings": {
+        "image": "shopify://shop_images/MAI_Home-Banner03_DESKTOP_c4fec156-296e-43fb-84ae-f5f49af1be14.jpg",
+        "image_mobile": "shopify://shop_images/MAI_Home-Banner03-MOVIL.jpg",
+        "indent_image": false,
+        "height": "natural",
+        "title": "Bienvenidos los maletas",
+        "heading_size": "text-2xl lg:text-5xl",
+        "text": "<p>La hielera está completa. Síguenos para el cotorreo de cada juego.</p>",
+        "content_position": "justify-start items-end text-left",
+        "content_width_desktop": "lg:w-2/3",
+        "text_color": "tertiary",
+        "background_color": "primary",
+        "cta_link": "https://www.instagram.com/maistros.club",
+        "cta_text": "Síguenos en Instagram",
+        "cta_style": "button"
+      }
+    },
+    "featured_collection_DeX6TJ": {
+      "type": "featured-collection",
+      "name": "Featured collection",
+      "settings": {
+        "title": "Favoritos de los compas",
+        "collection": "favoritos-de-los-compas",
+        "grid": 4,
+        "rows": 1,
+        "grid_mobile": "2",
+        "show_view_all": true,
+        "color_scheme": "primary"
+      }
+    },
+    "mai_trust": {
+      "type": "mai-trust",
+      "blocks": {
+        "fact_envio": {
+          "type": "fact",
+          "settings": {
+            "number": "3–7",
+            "title": "Días hábiles de entrega",
+            "text": "Enviamos a todo México.",
+            "link": "shopify://policies/shipping-policy",
+            "link_text": "Ver envíos"
+          }
+        },
+        "fact_cambios": {
+          "type": "fact",
+          "settings": {
+            "number": "15",
+            "title": "Días para cambios",
+            "text": "Por talla o gusto, desde que recibes tu pedido.",
+            "link": "shopify://policies/refund-policy",
+            "link_text": "Ver cambios"
+          }
+        },
+        "fact_mexicali": {
+          "type": "fact",
+          "settings": {
+            "number": "$0",
+            "title": "Recoge en Mexicali",
+            "text": "Pasa por tu pedido a la sucursal sin costo de envío.",
+            "link": "shopify://policies/shipping-policy",
+            "link_text": "Cómo funciona"
+          }
+        }
+      },
+      "block_order": [
+        "fact_envio",
+        "fact_cambios",
+        "fact_mexicali"
+      ],
+      "settings": {
+        "label": "Envíos y cambios"
+      }
+    }
+  },
+  "order": [
+    "slideshow_jUnahk",
+    "marquee",
+    "fba319f4-2802-4fe4-9ec6-90f03edc39b0",
+    "b8176ce1-b360-4c14-a2a8-b6ece450148a",
+    "featured_collection_DeX6TJ",
+    "mai_trust",
+    "d84787ac-e382-4e9e-af5b-36a225f9fcd8",
+    "marquee_miFViH",
+    "rich_text_NwAqWt",
+    "296920db-ecad-4156-95fd-3da1bd3e3d6a",
+    "featured_collection_zHX99t",
+    "f0a4380d-7341-408d-a4de-23e596fd24ab",
+    "featured_collection_tzACER",
+    "431c626a-0828-47a4-b7df-14e8fd0a8538",
+    "6f973322-f011-49cd-81d4-6d10e6ecc974"
+  ]
+}

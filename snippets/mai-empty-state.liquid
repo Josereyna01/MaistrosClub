@@ -1,0 +1,66 @@
+{%- comment -%}
+  Estado vacío / error con MAI (el personaje de la marca).
+  Se usa en: 404, carrito vacío (página y panel), búsqueda sin resultados, colección sin productos.
+
+  Parámetros:
+  - size: 'page' (MAI grande a un lado) | 'compact' (MAI arriba, para el carrito lateral)
+  - heading_tag: h1 | h2 (por defecto h2)
+  - eyebrow: texto chico sobre el título (opcional)
+  - title, text: título y texto
+  - bubble: lo que dice MAI en el globo
+  - primary_label / primary_url: botón principal (opcional)
+  - secondary_label / secondary_url: botón secundario (opcional)
+  - show_links: true para mostrar accesos a las colecciones del menú principal
+
+  Ejemplo:
+  {% render 'mai-empty-state', size: 'page', heading_tag: 'h1', title: 'Se fue al rough', bubble: '¡Fore!' %}
+{%- endcomment -%}
+{%- liquid
+  assign size = size | default: 'page'
+  assign heading_tag = heading_tag | default: 'h2'
+-%}
+<div class="mai-es mai-es--{{ size }}">
+  <div class="mai-es__art" aria-hidden="true">
+    {%- if bubble != blank -%}
+      <p class="mai-es__bubble">{{ bubble }}</p>
+    {%- endif -%}
+    <img class="mai-es__mai" src="{{ 'mai-personaje.png' | asset_url }}" alt="" width="480" height="405" loading="lazy">
+  </div>
+  <div class="mai-es__body">
+    {%- if eyebrow != blank -%}
+      <p class="mai-es__eyebrow">{{ eyebrow }}</p>
+    {%- endif -%}
+    <{{ heading_tag }} class="mai-es__title">{{ title }}</{{ heading_tag }}>
+    {%- if text != blank -%}
+      <p class="mai-es__text">{{ text }}</p>
+    {%- endif -%}
+    {%- if primary_label != blank or secondary_label != blank -%}
+      <div class="mai-es__actions">
+        {%- if primary_label != blank -%}
+          <a class="mai-btn mai-btn--solid" href="{{ primary_url }}">{{ primary_label }} <span aria-hidden="true">→</span></a>
+        {%- endif -%}
+        {%- if secondary_label != blank -%}
+          <a class="mai-btn" href="{{ secondary_url }}">{{ secondary_label }}</a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if show_links -%}
+      <nav class="mai-es__links" aria-label="Colecciones">
+        <p class="mai-es__links-label">¿Por dónde empiezas?</p>
+        <ul>
+          {%- for l in linklists['main-menu'].links -%}
+            {%- liquid
+              assign l_url = l.url
+              if l_url == '#' and collections[l.handle] != blank
+                assign l_url = collections[l.handle].url
+              endif
+            -%}
+            {%- if l_url != '#' -%}
+              <li><a href="{{ l_url }}">{{ l.title }}</a></li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+  </div>
+</div>

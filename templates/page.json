@@ -1,0 +1,111 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "content_width": "lg:w-full",
+        "content_position": "lg:justify-start",
+        "color_scheme": "primary",
+        "override_header_footer_color_scheme": false
+      }
+    },
+    "mai_about": {
+      "type": "mai-about",
+      "blocks": {
+        "rule_1": {
+          "type": "rule",
+          "settings": {
+            "title": "El primer lugar no nos interesa",
+            "text": "Cuando jugamos, lo damos todo. Pero no estamos aquí para quedar bien con nadie ni para ser el próximo Tiger Woods. Jugamos para disfrutar con nuestros compas, y sabemos que sin bogeys no hay hoyos en uno."
+          }
+        },
+        "rule_2": {
+          "type": "rule",
+          "settings": {
+            "title": "El campo es la nueva oficina",
+            "text": "Hay tiempo para todo, para el trabajo y para relajarse. Le damos su tiempo a despejar la mente, y cuando hay juego, significa que hay junta en la cancha, sin excepciones."
+          }
+        },
+        "rule_3": {
+          "type": "rule",
+          "settings": {
+            "title": "Sin preguntar qué, sino cuándo",
+            "text": "Creemos en no tomarnos tan en serio y en hacer de todo para que no nos cuenten. Le entramos al golf, al pádel, y de surfear nos vamos a pescar. Somos todo terreno, y queremos que más como nosotros se nos unan."
+          }
+        },
+        "rule_4": {
+          "type": "rule",
+          "settings": {
+            "title": "Sin todo el swing pero todo el swag",
+            "text": "Queremos hacer lo que nos gusta, a nuestra manera y sin seguir “la manera correcta”. Nos inspiramos en los que más lo intentan y si perdemos, perdemos con estilo."
+          }
+        },
+        "rule_5": {
+          "type": "rule",
+          "settings": {
+            "title": "¿Cuál es la prisa?",
+            "text": "Disfrutamos el paisaje y las risas, el mar y la brisa, el campo y los compas. Relajados, con la cabeza fría y a donde nos lleve el viento."
+          }
+        }
+      },
+      "block_order": ["rule_1", "rule_2", "rule_3", "rule_4", "rule_5"],
+      "settings": {
+        "eyebrow": "Nosotros · Desde Mexicali",
+        "title": "Para los todo terreno",
+        "lede": "<p>Ropa y accesorios para el deportista relajado. De la Baja, para los que siempre regresan al juego.</p>",
+        "accent": "Swing & Swag Club",
+        "video_url": "https://vimeo.com/863300511",
+        "video_cover": "shopify://shop_images/MAI_Nosotros-Banner01_DESKTOP.jpg",
+        "story_image": "shopify://shop_images/MAI_Nosotros-Banner_DESKTOP-S.jpg",
+        "stat_number": "7",
+        "stat_label": "años jugando juntos",
+        "story_text": "<p>Hace 7 años nos juntamos en el calorón de Mexicali para jugar, y lo que empezó de pura cura se convirtió en el día sagrado de la semana (no necesariamente domingo).</p><p>Muchos hoyos en uno y pinky’s después, nos dimos cuenta de que la mejor parte del juego no era lo que pasaba en el campo.</p><p>Nos dimos un rol por la Baja y conocimos a más que pensaban lo mismo. Entre desiertos, playa, valle, hieleras y con un poco de suerte de principiante, nació la idea de hacer algo para nosotros, y para nuestros MAI.</p>",
+        "statement": "Para verte bien en el jale y en el juego.",
+        "statement_tag": "Tengo juego.",
+        "statement_image": "shopify://shop_images/MAI_Nosotros-Banner02_DESKTOP.jpg",
+        "rules_eyebrow": "Nuestros mandamientos",
+        "rules_title": "La frescura es nuestra jugada",
+        "rules_text": "Después de años en la cancha, hicimos de la relajación y el swag nuestro lema. Estos son nuestros mandamientos:",
+        "mai_image": "shopify://shop_images/MAI_Nosotros-Personaje.gif",
+        "mai_eyebrow": "El que faltaba",
+        "mai_title": "Llegó MAI.",
+        "mai_text": "<p>Dicen que nació de un hoyo en uno. No sabe lo que es perder, porque aunque pierda el partido ya ganó un buen rato con sus compas; con suerte de principiante, pero pasándola como ganador. Lo suyo no es el swing perfecto, es llegar con todo el swag y pasarla chilo en el momento.</p><p>MAI es tu mejor amigo: el que regala sonrisas y buenos momentos, el que le entra a todo sin preguntar, el que trae la hielera llena y te espera en el hoyo 19 para celebrar.</p>",
+        "mai_accent": "Tu compa de cada juego."
+      }
+    },
+    "4b3a06e9-4859-4833-955b-3e6a5bbca802": {
+      "type": "image-with-text-overlay",
+      "settings": {
+        "image": "shopify://shop_images/MAI_Nosotros-Banner03_DESKTOP.png",
+        "image_mobile": "shopify://shop_images/MAI_Nosotros-Banner03_MOVIL.png",
+        "indent_image": false,
+        "height": "natural",
+        "title": "Preferimos estar cómodos que llegar a la final",
+        "heading_size": "text-2xl lg:text-5xl",
+        "text": "",
+        "content_position": "justify-start items-center text-left",
+        "content_width_desktop": "lg:w-full",
+        "text_color": "tertiary",
+        "background_color": "primary",
+        "cta_link": "shopify://collections/all",
+        "cta_text": "Encuentra tu fit",
+        "cta_style": "button"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "mai_about",
+    "4b3a06e9-4859-4833-955b-3e6a5bbca802"
+  ]
+}

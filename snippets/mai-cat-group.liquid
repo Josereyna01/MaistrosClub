@@ -1,0 +1,44 @@
+{%- comment -%}
+  Un grupo de la vista "Por categoría" de main-collection.
+  products: lista ya ordenada por nombre. type: tipo a mostrar ('' = sin tipo, "Otros").
+  Las celdas vacías al final de cada grupo se rellenan para no dejar huecos del color del borde.
+{%- endcomment -%}
+{%- liquid
+  assign n = 0
+  for p in products
+    if p.type == type or type == blank and p.type == blank
+      assign n = n | plus: 1
+    endif
+  endfor
+-%}
+{%- if n > 0 -%}
+  <li class="col-span-full bg-scheme-background mai-catgroup">
+    <h2 class="mai-catgroup__title">{{ label }} <span>{{ n }}</span></h2>
+  </li>
+  {%- assign i = 0 -%}
+  {%- for product in products -%}
+    {%- unless product.type == type or type == blank and product.type == blank -%}{%- continue -%}{%- endunless -%}
+    {%- assign i = i | plus: 1 -%}
+    <li class="{{ mobile_col_span }} {{ desktop_col_span }} bg-scheme-background text-scheme-text">
+      {%- render 'product-grid-item',
+          product: product,
+          section_color: section_color,
+          products_per_row: products_per_row,
+          products_per_row_mobile: products_per_row_mobile,
+          responsive_image_counter: i
+      -%}
+    </li>
+  {%- endfor -%}
+  {%- liquid
+    assign rest = n | modulo: products_per_row
+    assign rest_m = n | modulo: products_per_row_mobile
+  -%}
+  {%- if rest != 0 -%}
+    {%- assign w = products_per_row | minus: rest | times: col_span -%}
+    <li class="hidden lg:block lg:col-span-{{ w }} bg-scheme-background" aria-hidden="true" role="presentation"></li>
+  {%- endif -%}
+  {%- if rest_m != 0 -%}
+    {%- assign wm = products_per_row_mobile | minus: rest_m | times: col_span_mobile -%}
+    <li class="block lg:hidden col-span-{{ wm }} bg-scheme-background" aria-hidden="true" role="presentation"></li>
+  {%- endif -%}
+{%- endif -%}

@@ -1,0 +1,53 @@
+{%- comment -%}
+  Franja de confianza: datos reales de las políticas de la tienda, con números en
+  Monckeberg (brandbook p.28, "números") y el texto en Okomito. Cada dato es un bloque editable.
+{%- endcomment -%}
+{%- if section.blocks.size > 0 -%}
+<section class="mai-trust" aria-label="{{ section.settings.label | escape }}">
+  <ul class="mai-trust__list" role="list">
+    {%- for block in section.blocks -%}
+      <li class="mai-trust__item" {{ block.shopify_attributes }}>
+        <p class="mai-trust__number">{{ block.settings.number }}</p>
+        <div class="mai-trust__body">
+          <p class="mai-trust__title">{{ block.settings.title }}</p>
+          {%- if block.settings.text != blank -%}
+            <p class="mai-trust__text">{{ block.settings.text }}</p>
+          {%- endif -%}
+          {%- if block.settings.link != blank and block.settings.link_text != blank -%}
+            <a class="mai-trust__link" href="{{ block.settings.link }}">{{ block.settings.link_text }}</a>
+          {%- endif -%}
+        </div>
+      </li>
+    {%- endfor -%}
+  </ul>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Franja de confianza",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Nombre accesible de la franja",
+      "default": "Envíos y cambios"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "fact",
+      "name": "Dato",
+      "settings": [
+        { "type": "text", "id": "number", "label": "Número", "default": "15" },
+        { "type": "text", "id": "title", "label": "Título", "default": "Días para cambios" },
+        { "type": "text", "id": "text", "label": "Texto" },
+        { "type": "url", "id": "link", "label": "Link" },
+        { "type": "text", "id": "link_text", "label": "Texto del link" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [{ "name": "Franja de confianza" }]
+}
+{% endschema %}

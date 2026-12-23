@@ -1,0 +1,68 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "sidebar": {
+      "type": "sidebar",
+      "settings": {
+        "menu": "main-menu",
+        "secondary_menu": "",
+        "text_size": "text-2xl",
+        "show_borders": true,
+        "icon": "chevron",
+        "show_search": true,
+        "show_social": false,
+        "color_scheme": "primary"
+      }
+    },
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "disabled": true,
+      "settings": {
+        "home_page_only": false,
+        "display": "static",
+        "text": "BUEN FIN: 15% EN TODA LA TIENDA + ENVÍO GRATIS A TODO MÉXICO",
+        "link": "shopify://policies/shipping-policy",
+        "color_scheme": "tertiary",
+        "speed": 180,
+        "direction": "",
+        "repeat_text": true
+      }
+    },
+    "header": {
+      "type": "header",
+      "custom_css": [
+        "li {margin-left: 0;}"
+      ],
+      "settings": {
+        "logo": "shopify://shop_images/logo.svg",
+        "logo_max_width": 100,
+        "menu": "main-menu",
+        "layout": "logo_left_menu_center",
+        "dropdown_text_align": "left",
+        "show_all_navigation_links": false,
+        "show_search": true,
+        "sticky_header": false,
+        "show_icons": true,
+        "mai_auto_dropdown": "hombres,mujeres",
+        "color_scheme": "primary",
+        "overlay_homepage": false,
+        "overlay_text_color": "white"
+      }
+    }
+  },
+  "order": [
+    "sidebar",
+    "announcement-bar",
+    "header"
+  ]
+}

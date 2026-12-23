@@ -1,0 +1,58 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "footer",
+  "name": "Footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "6fb889eb-e1a3-4ca2-ac30-f71751e08515": {
+          "type": "menu",
+          "settings": {
+            "main_linklist": "footer",
+            "show_heading": false
+          }
+        }
+      },
+      "block_order": [
+        "6fb889eb-e1a3-4ca2-ac30-f71751e08515"
+      ],
+      "custom_css": [
+        "ul {text-transform: uppercase;}",
+        "svg {width: 20px;}",
+        "button span {display: flex; align-items: center; flex-direction: row;}",
+        "form {margin-top: 30px; @media (min-width: 1024px) {margin-top: 0; }}",
+        ".px-5 {padding-left: 0; padding-right: 0;}",
+        "@media (min-width: 1024px) {.newsletter-description {padding-right: 4rem; }}"
+      ],
+      "settings": {
+        "logo": "shopify://shop_images/Group_714.svg",
+        "logo_max_width": 280,
+        "show_payment_icons": true,
+        "show_locale_selector": true,
+        "show_country_selector": true,
+        "text_heading": "",
+        "text_text": "<p>Ropa y accesorios para el deportista relajado. De la Baja, e inspirados por los que siempre regresan al juego.</p>",
+        "show_social": false,
+        "social_title": "",
+        "show_newsletter": true,
+        "newsletter_section_title": "¿Le seguimos?",
+        "newsletter_subheading": "<p>Únete a nuestro newsletter para conocer ofertas, nuevos lanzamientos y seguir el cotorreo.</p>",
+        "newsletter_color_scheme": "tertiary",
+        "show_grid_border": true,
+        "color_scheme": "primary"
+      }
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

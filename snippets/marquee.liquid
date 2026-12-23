@@ -1,0 +1,45 @@
+{%- liquid
+  assign limit = 320
+  if repeat_text == false
+    assign limit = 65
+    assign speed_number = speed_number | divided_by: 5
+  endif
+  assign speed_number = limit | minus: speed_number
+-%}
+{%- comment -%}
+  Cinta continua: dos grupos idénticos dentro de una pista animada de 0 a -50 %,
+  así nunca arranca vacía ni salta al reiniciar. Se pausa con hover/focus.
+{%- endcomment -%}
+{%- capture speed -%}mai-marquee-loop {{ speed_number }}s linear infinite{%- endcapture -%}
+<div id="marquee-{{ id }}" class="{% if text_size_class contains 'xl' %}py-4{% else %}py-2{% endif %} marquee mai-marquee bg-scheme-background text-scheme-text overflow-hidden" data-color-scheme="{{ section_color }}">
+  {%- if link != blank -%}
+  <a href="{{ link }}" class="text-scheme-text hover:text-scheme-accent">
+  {%- endif -%}
+  <div class="marquee-container mai-marquee__track whitespace-nowrap font-normal {% if font == 'body' %}font-body{% else %}font-heading{% endif %} {{ text_size_class }}">
+    {%- if repeat_text -%}
+      {%- for group in (1..2) -%}
+        <span class="mai-marquee__group" {% if group > 1 %}aria-hidden="true"{% endif %}>
+          {%- for i in (1..6) -%}
+            <span class="mai-marquee__item" {% if group > 1 or i > 1 %}aria-hidden="true"{% endif %}>
+              <span>{{ text }}</span>
+              {% render 'icon-mai-ball', class: 'mai-marquee__ball' %}
+            </span>
+          {%- endfor -%}
+        </span>
+      {%- endfor -%}
+    {%- else -%}
+      <span>{{ text }}</span>
+    {%- endif -%}
+  </div>
+  {%- if link != blank -%}
+  </a>
+  {% endif %}
+</div>
+
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  #marquee-{{ id }} .mai-marquee__track {
+    animation: {{ speed }} {{ direction }};
+  }
+}
+</style>

@@ -1,0 +1,187 @@
+{% layout 'gift_card' %}
+{%- comment -%}
+  Gift card que recibe el cliente (Maistros): mismo lenguaje que el producto gift card.
+  Izquierda: panel menta con la tarjeta verde, MAI y "¡Salud, compa!".
+  Derecha: código para copiar, saldo, QR, acciones y "Así jala".
+  Conserva #GiftCardDigits y #QrCode que usa layout/gift_card.liquid.
+{%- endcomment -%}
+{%- liquid
+  assign initial = gift_card.initial_value | money_without_trailing_zeros: gift_card.currency | strip_html | remove: ' '
+  assign balance = gift_card.balance | money_without_trailing_zeros: gift_card.currency | strip_html | remove: ' '
+  assign mai_logo = images['logo.svg']
+  assign expiry = gift_card.expires_on | date: format: 'basic'
+  assign inactive = false
+  if gift_card.expired or gift_card.enabled != true
+    assign inactive = true
+  endif
+-%}
+
+{%- capture card_html -%}{%- render 'mai-gc-card', amount: initial, currency: gift_card.currency -%}{%- endcapture -%}
+
+<div class="mai-gcr{% if inactive %} is-inactive{% endif %}">
+  {%- render 'mai-gc-scene', amount: initial, currency: gift_card.currency, class: 'mai-gcr__stage' -%}
+
+  <div class="mai-gcr__panel">
+    <a class="mai-gcr__brand" href="{{ shop.url }}">
+      {%- if mai_logo != blank -%}
+        <img src="{{ mai_logo | image_url: width: 240 }}" alt="{{ shop.name }}" width="120" height="50">
+      {%- else -%}
+        {{ shop.name }}
+      {%- endif -%}
+    </a>
+
+    <p class="mai-gcr__eyebrow">Tarjeta de regalo</p>
+    <h1 class="mai-gcr__title">¡Te cayó una gift card!</h1>
+    <p class="mai-gcr__lede">Úsala en lo que quieras de la tienda. Pega el código al pagar y listo.</p>
+
+    {%- if gift_card.enabled != true -%}
+      <p class="mai-gcr__tag mai-gcr__tag--off">{{ 'gift_cards.issued.disabled' | t }}</p>
+    {%- elsif gift_card.expired -%}
+      <p class="mai-gcr__tag mai-gcr__tag--off">{{ 'gift_cards.issued.expired' | t: expiry: expiry }}</p>
+    {%- elsif gift_card.expires_on -%}
+      <p class="mai-gcr__tag">{{ 'gift_cards.issued.active' | t: expiry: expiry }}</p>
+    {%- endif -%}
+
+    <div class="mai-gcr__code">
+      <label class="mai-gcr__label" for="GiftCardDigits">Tu código</label>
+      <div class="mai-gcr__code-row">
+        <input type="text" id="GiftCardDigits" class="mai-gcr__code-input" value="{{ gift_card.code | format_code }}" aria-label="{{ 'gift_cards.issued.gift_card_code' | t }}" readonly>
+        <button type="button" class="mai-gcr__copy" data-copy-code>
+          <span data-copy-label>Copiar</span>
+        </button>
+      </div>
+    </div>
+
+    <dl class="mai-gcr__facts">
+      <div>
+        <dt>Saldo</dt>
+        <dd>{{ balance }} <small>{{ gift_card.currency }}</small></dd>
+      </div>
+      {%- if gift_card.balance != gift_card.initial_value -%}
+        <div>
+          <dt>Valor original</dt>
+          <dd>{{ initial }} <small>{{ gift_card.currency }}</small></dd>
+        </div>
+      {%- endif -%}
+    </dl>
+
+    <div class="mai-gcr__actions">
+      <a href="{{ shop.url }}" class="mai-btn mai-btn--solid">{{ 'gift_cards.issued.shop_link' | t }} &rarr;</a>
+      <button type="button" class="mai-btn" onclick="window.print();">Imprimir</button>
+      {%- if gift_card.pass_url -%}
+        <a class="mai-gcr__wallet" href="{{ gift_card.pass_url }}">
+          <img src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}" width="120" height="40" alt="{{ 'gift_cards.issued.add_to_apple_wallet' | t }}">
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div class="mai-gcr__how">
+      <div class="mai-gc-how">
+        <h2 class="mai-gc-how__title">Así jala</h2>
+        <ol class="mai-gc-how__steps">
+          <li><span class="mai-gc-how__n">1</span><span><strong>Arma tu carrito</strong> con lo que más te guste.</span></li>
+          <li><span class="mai-gc-how__n">2</span><span><strong>Al pagar, pega el código</strong> en "Tarjeta de regalo o código de descuento".</span></li>
+          <li><span class="mai-gc-how__n">3</span><span><strong>Si te sobra saldo</strong>, se queda para la próxima. En tienda, enseña el QR.</span></li>
+        </ol>
+      </div>
+      <div class="mai-gcr__qr">
+        <div id="QrCode" class="giftcard__qr-code" data-identifier="{{ gift_card.qr_identifier }}"></div>
+        <p>Para canjear en tienda</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{%- comment -%} Hoja para imprimir: solo aparece con window.print() (una página carta) {%- endcomment -%}
+<div class="mai-gcp{% if inactive %} is-inactive{% endif %}" aria-hidden="true">
+  <header class="mai-gcp__head">
+    {%- if mai_logo != blank -%}
+      <img class="mai-gcp__logo" src="{{ mai_logo | image_url: width: 300 }}" alt="" width="120" height="50">
+    {%- else -%}
+      <span class="mai-gcp__wordmark">{{ shop.name }}</span>
+    {%- endif -%}
+    <span class="mai-gcp__domain">{{ shop.domain }}</span>
+  </header>
+
+  <section class="mai-gcp__hero">
+    <div class="mai-gcp__card">{{ card_html }}</div>
+    <div class="mai-gcp__side">
+      <p class="mai-gcp__eyebrow">Tarjeta de regalo</p>
+      <p class="mai-gcp__title">¡Te cayó una gift card!</p>
+      <p class="mai-gcp__script">¡Salud, compa!</p>
+      <img class="mai-gcp__mai" src="{{ 'mai-personaje-relleno.png' | asset_url }}" alt="" width="480" height="406">
+    </div>
+  </section>
+
+  <section class="mai-gcp__redeem">
+    <div class="mai-gcp__code">
+      <p class="mai-gcp__label">Tu código</p>
+      <p class="mai-gcp__digits">{{ gift_card.code | format_code }}</p>
+      <div class="mai-gcp__facts">
+        <p><span>Saldo</span><strong>{{ balance }} <small>{{ gift_card.currency }}</small></strong></p>
+        {%- if gift_card.expires_on -%}
+          <p><span>Vigencia</span><strong>{{ expiry }}</strong></p>
+        {%- else -%}
+          <p><span>Vigencia</span><strong>Sin vencimiento</strong></p>
+        {%- endif -%}
+      </div>
+    </div>
+    <div class="mai-gcp__qr">
+      <div id="QrCodePrint" data-identifier="{{ gift_card.qr_identifier }}"></div>
+      <p>Escanéalo en tienda</p>
+    </div>
+  </section>
+
+  <ol class="mai-gcp__steps">
+    <li><span class="mai-gcp__n mai-gcp__n--rojo">1</span><p><strong>Arma tu carrito</strong> en {{ shop.domain }} con lo que más te guste.</p></li>
+    <li><span class="mai-gcp__n mai-gcp__n--azul">2</span><p><strong>Al pagar, escribe el código</strong> en "Tarjeta de regalo o código de descuento".</p></li>
+    <li><span class="mai-gcp__n mai-gcp__n--menta">3</span><p><strong>Si te sobra saldo</strong>, se queda para la próxima. En tienda, enseña el QR.</p></li>
+  </ol>
+
+  <footer class="mai-gcp__foot">
+    <span>Swing &amp; Swag Club · Chill &amp; Play Apparel Co.</span>
+    <span class="mai-gcp__bye">Nos vemos en el hoyo 19.</span>
+  </footer>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var qrPrint = document.getElementById('QrCodePrint');
+    if (qrPrint && window.QRCode) {
+      new QRCode(qrPrint, { text: qrPrint.dataset.identifier, width: 132, height: 132 });
+    }
+    var btn = document.querySelector('[data-copy-code]');
+    var input = document.getElementById('GiftCardDigits');
+    if (!btn || !input) return;
+    btn.addEventListener('click', function () {
+      var label = btn.querySelector('[data-copy-label]');
+      var done = function () { label.textContent = '¡Copiado!'; btn.classList.add('is-done'); setTimeout(function () { label.textContent = 'Copiar'; btn.classList.remove('is-done'); }, 2000); };
+      var code = input.value.replace(/\s/g, '');
+      if (navigator.clipboard) { navigator.clipboard.writeText(code).then(done, function () { input.select(); document.execCommand('copy'); done(); }); }
+      else { input.select(); document.execCommand('copy'); done(); }
+    });
+  });
+</script>
+
+{% schema %}
+  {
+    "name": "Gift card",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo image"
+      },
+      {
+        "type": "range",
+        "id": "logo_max_width",
+        "min": 20,
+        "max": 450,
+        "step": 10,
+        "unit": "px",
+        "label": "Custom logo width",
+        "default": 120
+      }
+    ]
+  }
+{% endschema %}

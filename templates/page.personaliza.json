@@ -1,0 +1,46 @@
+{
+  "sections": {
+    "personaliza": {
+      "type": "mai-personaliza",
+      "blocks": {
+        "mai_golf": {
+          "type": "mai",
+          "settings": {
+            "name": "MAI Golf",
+            "asset": "mai-personaje-relleno.png"
+          }
+        },
+        "mai_padel": {
+          "type": "mai",
+          "settings": {
+            "name": "MAI Pádel",
+            "asset": "mai-padel-relleno.png"
+          }
+        },
+        "mai_basket": {
+          "type": "mai",
+          "settings": {
+            "name": "MAI Basket",
+            "asset": "mai-basket-relleno.png"
+          }
+        }
+      },
+      "block_order": [
+        "mai_golf",
+        "mai_padel",
+        "mai_basket"
+      ],
+      "settings": {
+        "title": "Personaliza tu MAI",
+        "text": "Elige tus MAIs y acomódalos donde quieras. Tú mandas: tamaño, lugar y cuántos.",
+        "area_cm_w": 30,
+        "area_cm_h": 40,
+        "max_mais": 5,
+        "show_download": false
+      }
+    }
+  },
+  "order": [
+    "personaliza"
+  ]
+}

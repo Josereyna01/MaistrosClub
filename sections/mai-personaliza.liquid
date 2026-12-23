@@ -1,0 +1,270 @@
+{%- comment -%}
+  Personaliza tu MAI
+  El cliente agrega uno o varios MAIs, los mueve, cambia su tamaño y los gira dentro del
+  área de impresión (frente y espalda). El diseño va al carrito como propiedades del producto:
+  "Personalizado" (resumen legible) y "_diseno" (posiciones en cm para el taller; oculto al cliente).
+  La camiseta es un dibujo vectorial para poder cambiar de color sin una foto por color.
+  La barra "Acomódalo" vive pegada debajo de la prenda para ver el cambio mientras se ajusta.
+{%- endcomment -%}
+{%- liquid
+  assign p = section.settings.product
+  assign cm_w = section.settings.area_cm_w
+  assign cm_h = section.settings.area_cm_h
+  assign area_w = 40.0
+  assign area_h = area_w | times: cm_h | divided_by: cm_w | round: 2
+  assign design_mode = request.design_mode
+  assign first_mai = blank
+  for b in section.blocks
+    if b.type == 'mai'
+      assign first_mai = b
+      break
+    endif
+  endfor
+  assign first_available = blank
+  if p != blank
+    for v in p.variants
+      if v.available
+        assign first_available = v
+        break
+      endif
+    endfor
+  endif
+-%}
+<section class="mai-mp" data-mai-personaliza data-side="frente" data-key="{{ section.id }}" aria-labelledby="mp-title-{{ section.id }}">
+  <header class="mai-mp__head">
+    <h1 class="mai-mp__title" id="mp-title-{{ section.id }}">{{ section.settings.title }}</h1>
+    {%- if section.settings.text != blank -%}<p class="mai-mp__lede">{{ section.settings.text }}</p>{%- endif -%}
+  </header>
+
+  <div class="mai-mp__grid">
+    {%- comment -%} Escenario: prenda + área de impresión + barra para acomodar {%- endcomment -%}
+    <div class="mai-mp__stage-wrap">
+      <div class="mai-mp__sides" role="group" aria-label="Lado de la prenda">
+        <button type="button" class="mai-mp__side" data-mp-side="frente" aria-pressed="true">Frente <span data-mp-side-count></span></button>
+        <button type="button" class="mai-mp__side" data-mp-side="espalda" aria-pressed="false">Espalda <span data-mp-side-count></span></button>
+      </div>
+
+      <div class="mai-mp__stage" data-mp-stage>
+        <svg class="mai-mp__court" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <rect x="60" y="60" width="880" height="880"/>
+          <line x1="60" y1="500" x2="940" y2="500"/>
+          <line x1="60" y1="250" x2="940" y2="250"/>
+          <line x1="60" y1="750" x2="940" y2="750"/>
+          <line x1="500" y1="250" x2="500" y2="750"/>
+        </svg>
+        <svg class="mai-mp__tee" data-mp-tee viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
+          <path class="mp-tee__body" d="M352 112 L180 176 L36 380 L168 462 L222 404 L222 930 Q500 958 778 930 L778 404 L832 462 L964 380 L820 176 L648 112 Z"/>
+          <path class="mp-tee__neck mp-tee__neck--frente" d="M352 112 C392 210 608 210 648 112"/>
+          <path class="mp-tee__neck mp-tee__neck--espalda" d="M352 112 C392 150 608 150 648 112"/>
+          <path class="mp-tee__seam" d="M222 404 L180 176 M778 404 L820 176 M58 392 L178 468 M942 392 L822 468 M234 900 Q500 928 766 900"/>
+        </svg>
+        <span class="mai-mp__side-tag" data-mp-side-tag aria-hidden="true">Frente</span>
+        <span class="mai-mp__area-tag" aria-hidden="true">Área {{ cm_w }} × {{ cm_h }} cm</span>
+        <div class="mai-mp__area" data-mp-area role="region"
+             style="width: {{ area_w }}%; height: {{ area_h }}%; left: {{ 100 | minus: area_w | divided_by: 2.0 }}%;"
+             aria-label="Área de impresión de {{ cm_w }} × {{ cm_h }} cm">
+          {%- if first_mai != blank -%}
+          <button type="button" class="mai-mp__empty" data-mp-empty>
+            <img src="{{ first_mai.settings.asset | asset_url }}" alt="" width="120" height="104" loading="lazy">
+            <span class="mai-mp__empty-title">Ponle un MAI aquí</span>
+            <span class="mai-mp__empty-sub"><span class="mp-wide">o elige otro a la derecha</span><span class="mp-narrow">o elige otro abajo</span></span>
+          </button>
+          {%- endif -%}
+        </div>
+        <div class="mai-mp__toast" data-mp-toast role="status" aria-live="polite" hidden>
+          <span data-mp-toast-text></span>
+          <button type="button" class="mai-mp__toast-btn" data-mp-undo hidden>Deshacer</button>
+        </div>
+      </div>
+
+      <div class="mai-mp__bar" data-mp-bar>
+        <p class="mai-mp__bar-hint" data-mp-bar-hint>
+          <span class="mp-fine">Haz clic en un MAI para moverlo. Con teclado: flechas para mover, + y − para tamaño, R para girar.</span>
+          <span class="mp-coarse">Toca un MAI para moverlo. Pellizca con dos dedos para cambiar tamaño y giro.</span>
+        </p>
+        <div class="mai-mp__bar-tools" data-mp-selected hidden>
+          <label class="mai-mp__size">
+            <span class="mai-mp__size-head"><span>Tamaño</span> <b data-mp-size-cm></b></span>
+            <input type="range" min="0.12" max="1" step="0.01" data-mp-size aria-label="Tamaño del MAI">
+          </label>
+          <div class="mai-mp__tools">
+            <button type="button" data-mp-act="rot-l" aria-label="Girar a la izquierda">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5v5h5"/><path d="M5.6 14.5A7 7 0 1 0 6 8l-2 2"/></svg>
+            </button>
+            <button type="button" data-mp-act="rot-r" aria-label="Girar a la derecha">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 5v5h-5"/><path d="M18.4 14.5A7 7 0 1 1 18 8l2 2"/></svg>
+            </button>
+            <button type="button" data-mp-act="straight" hidden>Enderezar</button>
+            <button type="button" data-mp-act="center">Centrar</button>
+            <button type="button" data-mp-act="dup">Duplicar</button>
+            <button type="button" data-mp-act="front" hidden>Al frente</button>
+            <button type="button" data-mp-act="delete" class="is-danger">Quitar</button>
+          </div>
+        </div>
+      </div>
+      <p class="visually-hidden" id="mp-keys-{{ section.id }}">Flechas para mover, Mayúsculas más flecha para mover más rápido, + y − para tamaño, R para girar, Suprimir para quitar.</p>
+      <p class="visually-hidden" data-mp-live aria-live="polite"></p>
+    </div>
+
+    {%- comment -%} Panel de control {%- endcomment -%}
+    <div class="mai-mp__panel">
+      <div class="mai-mp__block">
+        <p class="mai-mp__label"><span class="mai-mp__step">1</span> Elige tu MAI</p>
+        <div class="mai-mp__mais">
+          {%- for b in section.blocks -%}
+            {%- if b.type == 'mai' -%}
+            <button type="button" class="mai-mp__mai" data-mp-add="{{ b.id }}" {{ b.shopify_attributes }}>
+              <img src="{{ b.settings.asset | asset_url }}" alt="" width="120" height="104" loading="lazy">
+              <span>{{ b.settings.name }}</span>
+              <span class="mai-mp__plus" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M8 3v10M3 8h10"/></svg></span>
+            </button>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+        <div class="mai-mp__count-row">
+          <p class="mai-mp__count" data-mp-count></p>
+          <button type="button" class="mai-mp__reset" data-mp-reset hidden>Empezar de nuevo</button>
+        </div>
+      </div>
+
+      <div class="mai-mp__block">
+        <p class="mai-mp__label"><span class="mai-mp__step">2</span> Color <b data-mp-color-name></b></p>
+        <div class="mai-mp__colors" role="group" aria-label="Color de la prenda">
+          {%- assign colors = section.settings.colors | newline_to_br | split: '<br />' -%}
+          {%- for line in colors -%}
+            {%- assign parts = line | strip | split: ':' -%}
+            {%- if parts.size > 1 -%}
+              <button type="button" class="mai-mp__swatch" data-mp-color="{{ parts[0] | strip | escape }}" style="--c: {{ parts[1] | strip }}" aria-label="{{ parts[0] | strip | escape }}" aria-pressed="false"></button>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+
+      <form class="mai-mp__block mai-mp__buy" data-mp-form>
+        <p class="mai-mp__label"><span class="mai-mp__step">3</span> Talla</p>
+        {%- if p != blank -%}
+          <div class="mai-mp__sizes" role="radiogroup" aria-label="Talla">
+            {%- for v in p.variants -%}
+              <label class="mai-mp__size-opt">
+                <input type="radio" name="id" value="{{ v.id }}" {% if v.available == false %}disabled{% endif %} {% if v.id == first_available.id %}checked{% endif %}>
+                <span>{{ v.title }}</span>
+              </label>
+            {%- endfor -%}
+          </div>
+          {%- if section.settings.policy != blank -%}<p class="mai-mp__policy">{{ section.settings.policy }}</p>{%- endif -%}
+          <p class="mai-mp__price"><span data-mp-price>{{ first_available.price | default: p.price | money_without_trailing_zeros | remove: ' ' }}</span> <small>MXN</small></p>
+          <p class="mai-mp__includes">Incluye hasta {{ section.settings.max_mais }} MAIs · Mismo precio en cualquier color</p>
+        {%- else -%}
+          <input type="hidden" name="id" value="">
+          {%- if design_mode -%}
+            <p class="mai-mp__note">Prototipo: elige el producto base en el editor del tema para activar el carrito.</p>
+          {%- else -%}
+            <p class="mai-mp__note">Estamos afinando la máquina de MAIs. Arma tu diseño y muy pronto podrás pedirlo.</p>
+          {%- endif -%}
+        {%- endif -%}
+        <button type="submit" class="mai-mp__submit" data-mp-submit disabled>Agrega un MAI para seguir</button>
+        <p class="mai-mp__status" data-mp-status role="status" aria-live="polite"></p>
+        {%- if design_mode and section.settings.show_download -%}
+          <button type="button" class="mai-mp__download" data-mp-download>Descargar archivo de impresión (prueba)</button>
+        {%- endif -%}
+      </form>
+
+      <div class="mai-mp__block mai-mp__done" data-mp-done hidden tabindex="-1">
+        <p class="mai-mp__done-title">Tengo juego.</p>
+        <p class="mai-mp__done-text">Tu playera con MAI ya está en el carrito.</p>
+        <div class="mai-mp__done-actions">
+          <a class="mai-mp__done-cart" href="{{ routes.cart_url }}">Ver carrito</a>
+          <button type="button" class="mai-mp__done-again" data-mp-again>Hacer otra</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {%- capture mais_json -%}
+    {%- for b in section.blocks -%}
+      {%- if b.type == 'mai' -%}
+        {%- liquid
+          case b.settings.asset
+            when 'mai-padel-relleno.png'
+              assign ratio = 0.894
+            when 'mai-basket-relleno.png'
+              assign ratio = 0.872
+            else
+              assign ratio = 0.846
+          endcase
+          if b.settings.print_image != blank
+            assign print_src = b.settings.print_image | image_url: width: 4000
+          else
+            assign print_src = ''
+          endif
+        -%}
+        {"id": {{ b.id | json }}, "name": {{ b.settings.name | json }}, "src": {{ b.settings.asset | asset_url | json }}, "print": {{ print_src | json }}, "ratio": {{ ratio }}}{% unless forloop.last %},{% endunless %}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- capture colors_json -%}
+    {%- assign n = 0 -%}
+    {%- for line in colors -%}
+      {%- assign parts = line | strip | split: ':' -%}
+      {%- if parts.size > 1 -%}
+        {%- if n > 0 -%},{%- endif -%}{%- assign n = n | plus: 1 -%}
+        {"name": {{ parts[0] | strip | json }}, "hex": {{ parts[1] | strip | json }}, "dark": {% if parts[2] contains 'oscuro' %}true{% else %}false{% endif %}}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  <script type="application/json" data-mp-config>
+    {
+      "mais": [{{ mais_json }}],
+      "colors": [{{ colors_json }}],
+      "max": {{ section.settings.max_mais }},
+      "dpi": 300,
+      "area": {"w": {{ area_w }}, "h": {{ area_h }}, "cmW": {{ cm_w }}, "cmH": {{ cm_h }}},
+      "variants": [{% if p != blank %}{% for v in p.variants %}{"id": {{ v.id }}, "price": {{ v.price | money_without_trailing_zeros | remove: ' ' | json }}, "available": {{ v.available | json }}}{% unless forloop.last %},{% endunless %}{% endfor %}{% endif %}]
+    }
+  </script>
+</section>
+
+{{ 'mai-personaliza.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'mai-personaliza.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Personaliza tu MAI",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Título", "default": "Personaliza tu MAI" },
+    { "type": "textarea", "id": "text", "label": "Texto", "default": "Elige tus MAIs y acomódalos donde quieras. Tú mandas: tamaño, lugar y cuántos." },
+    { "type": "product", "id": "product", "label": "Producto base (la prenda lisa)" },
+    { "type": "range", "id": "area_cm_w", "label": "Área de impresión: ancho (cm)", "min": 10, "max": 40, "step": 1, "default": 30 },
+    { "type": "range", "id": "area_cm_h", "label": "Área de impresión: alto (cm)", "min": 10, "max": 50, "step": 1, "default": 40 },
+    { "type": "range", "id": "max_mais", "label": "Máximo de MAIs por prenda", "min": 1, "max": 10, "step": 1, "default": 5 },
+    { "type": "textarea", "id": "colors", "label": "Colores de prenda (Nombre: #hex: oscuro)", "default": "Blanco: #F4F4F1\nCrema: #ECE3CF\nGris: #A7A9AC\nNegro: #161616: oscuro\nAzul marino: #1F2A44: oscuro\nVerde: #043819: oscuro" },
+    { "type": "checkbox", "id": "show_download", "label": "Mostrar botón de archivo de impresión (solo se ve en el editor)", "default": false },
+    { "type": "textarea", "id": "policy", "label": "Nota de política (junto a la talla)", "default": "Ojo con la talla: se hace solo para ti, así que no tiene cambios ni devoluciones. Si llega con un defecto de fabricación, escríbenos y lo resolvemos." }
+  ],
+  "blocks": [
+    {
+      "type": "mai",
+      "name": "MAI",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Nombre", "default": "MAI" },
+        { "type": "select", "id": "asset", "label": "Imagen", "default": "mai-personaje-relleno.png", "options": [
+          { "value": "mai-personaje-relleno.png", "label": "MAI golf" },
+          { "value": "mai-padel-relleno.png", "label": "MAI pádel" },
+          { "value": "mai-basket-relleno.png", "label": "MAI basket" }
+        ] },
+        { "type": "image_picker", "id": "print_image", "label": "Imagen para impresión (alta resolución)", "info": "PNG transparente de 3600 px de ancho o más. Si falta, el archivo de impresión usa la imagen de pantalla y puede salir borroso." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Personaliza tu MAI",
+      "blocks": [
+        { "type": "mai", "settings": { "name": "MAI Golf", "asset": "mai-personaje-relleno.png" } },
+        { "type": "mai", "settings": { "name": "MAI Pádel", "asset": "mai-padel-relleno.png" } },
+        { "type": "mai", "settings": { "name": "MAI Basket", "asset": "mai-basket-relleno.png" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

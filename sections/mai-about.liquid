@@ -1,0 +1,179 @@
+{%- comment -%}
+  Nosotros (Maistros): historia de la marca en el lenguaje del inicio.
+  1. Intro + video (cabe completo en pantalla, se reproduce al dar clic)
+  2. Historia: foto + "7 años" + texto
+  3. Frase de marca: tarjeta chartreuse + foto
+  4. Mandamientos: lista numerada con los círculos del brandbook (p.30)
+  5. MAI: el personaje
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign rule_numbers = '16,5,12,23,3' | split: ','
+  assign rule_colors = 'rojo,azul,menta,blanco,naranja' | split: ','
+-%}
+
+<div class="mai-ab">
+
+  {%- comment -%} 1. Intro + video {%- endcomment -%}
+  <section class="mai-ab-hero" aria-labelledby="mai-ab-title-{{ section.id }}">
+    <div class="mai-ab-hero__text">
+      {%- if s.eyebrow != blank -%}<p class="mai-ab-eyebrow">{{ s.eyebrow }}</p>{%- endif -%}
+      <h1 id="mai-ab-title-{{ section.id }}" class="mai-ab-hero__title">{{ s.title }}</h1>
+      {%- if s.lede != blank -%}<div class="mai-ab-hero__lede">{{ s.lede }}</div>{%- endif -%}
+      {%- if s.accent != blank -%}<p class="mai-ab-accent">{{ s.accent }}</p>{%- endif -%}
+    </div>
+
+    <div class="mai-ab-video" data-mai-video
+      {%- if s.video_url.type == 'youtube' %} data-src="https://www.youtube.com/embed/{{ s.video_url.id }}?autoplay=1&rel=0"
+      {%- elsif s.video_url.type == 'vimeo' %} data-src="https://player.vimeo.com/video/{{ s.video_url.id }}?autoplay=1&title=0&byline=0&portrait=0"
+      {%- endif %}>
+      {%- if s.video_cover != blank -%}
+        {{ s.video_cover | image_url: width: 1600 | image_tag: class: 'mai-ab-video__cover', widths: '600,900,1200,1600', sizes: '(min-width: 1024px) 58vw, 100vw', loading: 'eager', alt: s.video_cover.alt | default: s.title }}
+      {%- endif -%}
+      {%- if s.video_url != blank -%}
+        <button type="button" class="mai-ab-video__play" aria-label="Reproducir video">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+          <span class="mai-ab-video__label">Dale play</span>
+        </button>
+      {%- endif -%}
+    </div>
+  </section>
+
+  {%- comment -%} 2. Historia {%- endcomment -%}
+  <section class="mai-ab-story">
+    {%- if s.story_image != blank -%}
+      <div class="mai-ab-story__media">
+        {{ s.story_image | image_url: width: 1400 | image_tag: widths: '500,800,1100,1400', sizes: '(min-width: 1024px) 45vw, 100vw', loading: 'lazy', alt: s.story_image.alt | default: '' }}
+      </div>
+    {%- endif -%}
+    <div class="mai-ab-story__body">
+      <p class="mai-ab-stat">
+        <span class="mai-ab-stat__num">{{ s.stat_number }}</span>
+        <span class="mai-ab-stat__label">{{ s.stat_label }}</span>
+      </p>
+      <div class="mai-ab-prose">{{ s.story_text }}</div>
+    </div>
+  </section>
+
+  {%- comment -%} 3. Frase de marca {%- endcomment -%}
+  <section class="mai-ab-statement">
+    <div class="mai-ab-statement__card">
+      {%- render 'icon-mai-ball', class: 'mai-ab-statement__ball' -%}
+      <p class="mai-ab-statement__phrase">{{ s.statement }}</p>
+      {%- if s.statement_tag != blank -%}<p class="mai-ab-statement__tag">{{ s.statement_tag }}</p>{%- endif -%}
+    </div>
+    {%- if s.statement_image != blank -%}
+      <div class="mai-ab-statement__media">
+        {{ s.statement_image | image_url: width: 1400 | image_tag: widths: '500,800,1100,1400', sizes: '(min-width: 1024px) 45vw, 100vw', loading: 'lazy', alt: s.statement_image.alt | default: '' }}
+      </div>
+    {%- endif -%}
+  </section>
+
+  {%- comment -%} 4. Mandamientos {%- endcomment -%}
+  {%- if section.blocks.size > 0 -%}
+    <section class="mai-ab-rules" aria-labelledby="mai-ab-rules-{{ section.id }}">
+      <div class="mai-ab-rules__head">
+        {%- if s.rules_eyebrow != blank -%}<p class="mai-ab-eyebrow">{{ s.rules_eyebrow }}</p>{%- endif -%}
+        <h2 id="mai-ab-rules-{{ section.id }}" class="mai-ab-rules__title">{{ s.rules_title }}</h2>
+        {%- if s.rules_text != blank -%}<p class="mai-ab-rules__intro">{{ s.rules_text }}</p>{%- endif -%}
+      </div>
+      <ol class="mai-ab-rules__list">
+        {%- for block in section.blocks -%}
+          {%- assign i = forloop.index0 | modulo: 5 -%}
+          <li class="mai-ab-rule" {{ block.shopify_attributes }}>
+            <span class="mai-ab-rule__num mai-ab-rule__num--{{ rule_colors[i] }}" aria-hidden="true">{{ rule_numbers[i] }}</span>
+            <div>
+              <h3 class="mai-ab-rule__title">{{ block.settings.title }}</h3>
+              <p class="mai-ab-rule__text">{{ block.settings.text }}</p>
+            </div>
+          </li>
+        {%- endfor -%}
+      </ol>
+    </section>
+  {%- endif -%}
+
+  {%- comment -%} 5. MAI {%- endcomment -%}
+  <section class="mai-ab-mai">
+    {%- if s.mai_image != blank -%}
+      <div class="mai-ab-mai__art">
+        {{ s.mai_image | image_url: width: 900 | image_tag: widths: '400,600,900', sizes: '(min-width: 1024px) 34vw, 80vw', loading: 'lazy', alt: 'MAI, el personaje de Maistros' }}
+      </div>
+    {%- endif -%}
+    <div class="mai-ab-mai__body">
+      {%- if s.mai_eyebrow != blank -%}<p class="mai-ab-eyebrow">{{ s.mai_eyebrow }}</p>{%- endif -%}
+      <h2 class="mai-ab-mai__title">{{ s.mai_title }}</h2>
+      <div class="mai-ab-prose">{{ s.mai_text }}</div>
+      {%- if s.mai_accent != blank -%}<p class="mai-ab-accent">{{ s.mai_accent }}</p>{%- endif -%}
+    </div>
+  </section>
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById('shopify-section-{{ section.id }}');
+    if (!root) return;
+    root.querySelectorAll('[data-mai-video]').forEach(function (box) {
+      var btn = box.querySelector('.mai-ab-video__play');
+      var src = box.getAttribute('data-src');
+      if (!btn || !src) return;
+      btn.addEventListener('click', function () {
+        var f = document.createElement('iframe');
+        f.src = src;
+        f.title = 'Video Maistros';
+        f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+        f.allowFullscreen = true;
+        box.classList.add('is-playing');
+        box.appendChild(f);
+        btn.remove();
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Nosotros (Maistros)",
+  "tag": "div",
+  "class": "mai-ab-section",
+  "settings": [
+    { "type": "header", "content": "Intro y video" },
+    { "type": "text", "id": "eyebrow", "label": "Antetítulo", "default": "Nosotros · Desde Mexicali" },
+    { "type": "text", "id": "title", "label": "Título", "default": "Para los todo terreno" },
+    { "type": "richtext", "id": "lede", "label": "Texto" },
+    { "type": "text", "id": "accent", "label": "Acento (letra script)", "default": "Swing & Swag Club" },
+    { "type": "video_url", "id": "video_url", "label": "Video", "accept": ["youtube", "vimeo"] },
+    { "type": "image_picker", "id": "video_cover", "label": "Portada del video" },
+    { "type": "header", "content": "Historia" },
+    { "type": "image_picker", "id": "story_image", "label": "Foto" },
+    { "type": "text", "id": "stat_number", "label": "Número", "default": "7" },
+    { "type": "text", "id": "stat_label", "label": "Texto del número", "default": "años jugando juntos" },
+    { "type": "richtext", "id": "story_text", "label": "Texto" },
+    { "type": "header", "content": "Frase de marca" },
+    { "type": "textarea", "id": "statement", "label": "Frase" },
+    { "type": "text", "id": "statement_tag", "label": "Remate", "default": "Tengo juego." },
+    { "type": "image_picker", "id": "statement_image", "label": "Foto" },
+    { "type": "header", "content": "Mandamientos" },
+    { "type": "text", "id": "rules_eyebrow", "label": "Antetítulo", "default": "Nuestros mandamientos" },
+    { "type": "text", "id": "rules_title", "label": "Título", "default": "La frescura es nuestra jugada" },
+    { "type": "textarea", "id": "rules_text", "label": "Intro" },
+    { "type": "header", "content": "MAI" },
+    { "type": "image_picker", "id": "mai_image", "label": "Imagen del personaje" },
+    { "type": "text", "id": "mai_eyebrow", "label": "Antetítulo", "default": "El que faltaba" },
+    { "type": "text", "id": "mai_title", "label": "Título", "default": "Llegó MAI." },
+    { "type": "richtext", "id": "mai_text", "label": "Texto" },
+    { "type": "text", "id": "mai_accent", "label": "Acento (letra script)", "default": "Tu compa de cada juego." }
+  ],
+  "blocks": [
+    {
+      "type": "rule",
+      "name": "Mandamiento",
+      "limit": 5,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Título" },
+        { "type": "textarea", "id": "text", "label": "Texto" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Nosotros (Maistros)" }]
+}
+{% endschema %}

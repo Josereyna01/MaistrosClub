@@ -1,0 +1,225 @@
+{% comment %}
+  /collections (Maistros): catálogo curado.
+  - Bloques con "Destacada" = tarjetas grandes con número de jugador (como el inicio).
+  - El resto = tarjetas chicas con el nombre bajo la foto.
+  - Sin bloques: lista todas las colecciones en tarjetas chicas.
+{% endcomment %}
+{%- liquid
+  assign section_color = section.settings.color_scheme
+  assign numbers = '16,5,12,23,3' | split: ','
+  assign num_colors = 'rojo,azul,menta,negro,naranja' | split: ','
+-%}
+
+<section class="mai-cl" data-color-scheme="{{ section_color }}">
+  {%- if section.settings.show_title -%}
+    <header class="mai-cl__head">
+      <p class="mai-cl__eyebrow">{{ section.settings.eyebrow }}</p>
+      <h1 class="mai-cl__title">{{ section.settings.title | default: page_title }}</h1>
+      {%- if section.settings.subtitle != blank -%}<p class="mai-cl__sub">{{ section.settings.subtitle }}</p>{%- endif -%}
+    </header>
+  {%- endif -%}
+
+  {%- if section.blocks.size > 0 -%}
+    {%- assign featured_count = 0 -%}
+    {%- capture featured_html -%}
+      {%- for block in section.blocks -%}
+        {%- if block.settings.featured -%}
+          {%- assign collection = collections[block.settings.collection] -%}
+          {%- if collection != blank -%}
+            {%- assign i = featured_count | modulo: 5 -%}
+            {%- assign featured_count = featured_count | plus: 1 -%}
+            {%- assign image = collection.image | default: collection.products.first.featured_image -%}
+            <li class="mai-cl-feature" {{ block.shopify_attributes }}>
+              <a href="{{ collection.url }}" class="mai-cl-feature__link">
+                {%- if image != blank -%}
+                  {{ image | image_url: width: 1200 | image_tag: class: 'mai-cl-feature__img', widths: '400,700,1000,1200', sizes: '(min-width: 1024px) 31vw, 80vw', loading: 'eager', alt: '' }}
+                {%- endif -%}
+                <span class="mai-cl-num mai-cl-num--{{ num_colors[i] }}" aria-hidden="true">{{ numbers[i] }}</span>
+                <span class="mai-cl-feature__body">
+                  <span class="mai-cl-feature__title">{{ block.settings.label | default: collection.title }}</span>
+                  {%- if block.settings.caption != blank -%}<span class="mai-cl-feature__caption">{{ block.settings.caption }}</span>{%- endif -%}
+                </span>
+                <span class="mai-cl-feature__go" aria-hidden="true"></span>
+              </a>
+            </li>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if featured_count > 0 -%}
+      <ul class="mai-cl-features" role="list">{{ featured_html }}</ul>
+    {%- endif -%}
+
+    {%- capture rest_html -%}
+      {%- for block in section.blocks -%}
+        {%- unless block.settings.featured -%}
+          {%- assign collection = collections[block.settings.collection] -%}
+          {%- if collection != blank -%}
+            {%- render 'mai-cl-card', collection: collection, label: block.settings.label, attrs: block.shopify_attributes -%}
+          {%- endif -%}
+        {%- endunless -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if rest_html != blank -%}
+      {%- if section.settings.grid_title != blank -%}<h2 class="mai-cl__grid-title">{{ section.settings.grid_title }}</h2>{%- endif -%}
+      <ul class="mai-cl-grid" role="list">{{ rest_html }}</ul>
+    {%- endif -%}
+  {%- else -%}
+    {%- paginate collections by 24 -%}
+      <ul class="mai-cl-grid" role="list">
+        {%- for collection in collections -%}
+          {%- unless collection.handle == 'frontpage' -%}
+            {%- render 'mai-cl-card', collection: collection -%}
+          {%- endunless -%}
+        {%- endfor -%}
+      </ul>
+      {%- if paginate.pages > 1 -%}
+        {%- render 'pagination' with paginate, paginate: paginate, section_color: section_color -%}
+      {%- endif -%}
+    {%- endpaginate -%}
+  {%- endif -%}
+</section>
+
+{%- if section.settings.override_header_footer_color_scheme -%}
+  {%- render 'header-footer-color-scheme-override', section_color: section_color -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Collections list page",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Sin bloques se listan todas las colecciones. Con bloques, las marcadas como Destacada salen en grande con número de jugador."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_title",
+      "label": "Show title",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Antetítulo",
+      "default": "Catálogo"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Título",
+      "default": "Por dónde empiezas"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtítulo",
+      "default": "Todo el swag, ordenadito."
+    },
+    {
+      "type": "text",
+      "id": "grid_title",
+      "label": "Título de categorías",
+      "default": "Por categoría"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        },
+        {
+          "value": "tertiary",
+          "label": "Tertiary"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "override_header_footer_color_scheme",
+      "label": "Use this color scheme for header and footer",
+      "info": "This will only apply to the collection list template",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Colección"
+        },
+        {
+          "type": "checkbox",
+          "id": "featured",
+          "label": "Destacada (tarjeta grande)",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Nombre a mostrar",
+          "info": "Vacío = nombre de la colección"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Descripción corta (solo destacadas)"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
+{% comment %}
+
+This file has been rewritten to preserve the original behavior.
+
+---
+Changes:
+- from: |-
+    {% render 'image-crop' with
+                        image: image,
+                        ratio: ratio
+                      %}
+  to: "{% render 'image-crop' with image, image: image, ratio: ratio %}"
+  position: 2807..2871
+- from: |-
+    {% render 'placeholder-crop' with
+                        ratio: ratio
+                      %}
+  to: "{% render 'placeholder-crop' with ratio, ratio: ratio %}"
+  position: 2919..2975
+- from: |-
+    {% render 'image-crop' with
+                        image: image,
+                        ratio: ratio
+                      %}
+  to: "{% render 'image-crop' with image, image: image, ratio: ratio %}"
+  position: 5812..5876
+- from: |-
+    {% render 'placeholder-crop' with
+                        ratio: ratio
+                      %}
+  to: "{% render 'placeholder-crop' with ratio, ratio: ratio %}"
+  position: 5924..5980
+- from: "{% render 'pagination' with paginate: paginate, section_color: section_color
+    %}"
+  to: "{% render 'pagination' with paginate, paginate: paginate, section_color: section_color
+    %}"
+  position: 7346..7435
+{% endcomment %}

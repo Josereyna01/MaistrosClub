@@ -1,0 +1,15 @@
+{%- comment -%} Tarjeta chica de colección para /collections: foto redondeada + nombre debajo {%- endcomment -%}
+{%- assign image = collection.image | default: collection.products.first.featured_image -%}
+<li class="mai-cl-card" {{ attrs }}>
+  <a href="{{ collection.url }}" class="mai-cl-card__link">
+    <span class="mai-cl-card__media">
+      {%- if image != blank -%}
+        {{ image | image_url: width: 700 | image_tag: widths: '300,500,700', sizes: '(min-width: 1024px) 23vw, 46vw', loading: 'lazy', alt: '' }}
+      {%- endif -%}
+    </span>
+    <span class="mai-cl-card__row">
+      <span class="mai-cl-card__title">{{ label | default: collection.title }}</span>
+      <span class="mai-cl-card__count">{{ collection.products_count }}</span>
+    </span>
+  </a>
+</li>

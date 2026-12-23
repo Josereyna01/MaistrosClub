@@ -1,0 +1,127 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {
+            "option_style": "buttons",
+            "hide_option_labels": false
+          }
+        },
+        "size_guide_popup": {
+          "type": "popup",
+          "settings": {
+            "icon": "ruler",
+            "text": "Guía de tallas",
+            "page": "{{ product.metafields.custom.guia_tallas.value }}",
+            "text_color": "secondary"
+          }
+        },
+        "quantity_selector": {
+          "type": "quantity_selector",
+          "settings": {}
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "enable_payment_button": true,
+            "show_pickup_availability": true,
+            "show_gift_card_recipient": false
+          }
+        },
+        "description": {
+          "type": "description",
+          "settings": {
+            "enable_collapsible_tabs": true,
+            "truncate_description": false
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "price",
+        "variant_picker",
+        "size_guide_popup",
+        "quantity_selector",
+        "buy_buttons",
+        "description"
+      ],
+      "custom_css": [
+        "svg {width: 18px; display: inline; margin-left: 0.5rem; margin-bottom: 0.3rem;}",
+        ".shopify-payment-button__button:after {display: none !important;}"
+      ],
+      "settings": {
+        "desktop_image_width": "one-half",
+        "desktop_image_position": "left",
+        "two_images_per_row": false,
+        "first_image_full_width": false,
+        "variant_image_behaviour": "swap",
+        "always_show_product_featured_media_first": false,
+        "enable_image_zoom": true,
+        "enable_video_looping": false,
+        "color_scheme": "primary",
+        "override_header_footer_color_scheme": false
+      }
+    },
+    "product-recommendations": {
+      "type": "product-recommendations",
+      "custom_css": [
+        "h2 {text-align: center; padding-left: 0; letter-spacing: 0 !important;}"
+      ],
+      "settings": {
+        "show_product_recommendations": true,
+        "product_recommendations_heading": "Pa' completar el fit",
+        "limit": "4",
+        "products_per_row_desktop": "4",
+        "products_per_row_mobile": "2",
+        "color_scheme": "primary"
+      }
+    },
+    "8402d93f-b21e-42ea-a48e-3b58a2eec0c9": {
+      "type": "image-with-text-overlay",
+      "custom_css": [
+        "svg {width: 20px;}"
+      ],
+      "settings": {
+        "image": "shopify://shop_images/MAI_Producto-Banner_DESKTOP.png",
+        "image_mobile": "shopify://shop_images/MAI_Producto-Banner_MOVIL.png",
+        "indent_image": false,
+        "height": "natural",
+        "title": "En la banca, o en la cancha, no perdemos el estilo",
+        "heading_size": "text-2xl lg:text-5xl",
+        "text": "",
+        "content_position": "justify-start items-center text-left",
+        "content_width_desktop": "lg:w-2/3",
+        "text_color": "tertiary",
+        "background_color": "primary",
+        "cta_link": "shopify://pages/nosotros",
+        "cta_text": "Encuentra tu fit",
+        "cta_style": "button"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "product-recommendations",
+    "8402d93f-b21e-42ea-a48e-3b58a2eec0c9"
+  ]
+}

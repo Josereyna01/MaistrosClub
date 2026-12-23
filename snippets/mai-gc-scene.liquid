@@ -1,0 +1,73 @@
+{%- comment -%}
+  Escena de la tarjeta de regalo: tarjeta de puntuación de golf (scorecard) sobre fairway verde oscuro,
+  con el talón "Hoyo 19" a un lado. La usan el producto gift card y la página de canje.
+  Parámetros:
+  - amount: texto del monto, p. ej. "$500"
+  - alpine: true en el producto (el monto sigue a la variante con x-text)
+  - class: clases extra del contenedor
+{%- endcomment -%}
+{%- assign mai_logo = images['logo.svg'] -%}
+{%- assign sc_amount = amount | remove: ' ' | replace: '$', '$ ' -%}
+<div class="mai-gc-stage mai-sc-stage {{ class }}">
+  <div class="mai-sc-deck">
+    <div class="mai-sc-shadow">
+      <div class="mai-sc" role="img" aria-label="Tarjeta de regalo Maistros de {{ amount }}">
+        <div class="mai-sc__head">
+          {%- if mai_logo != blank -%}
+            <span class="mai-sc__logo" style="--mai-logo: url('{{ mai_logo | image_url: width: 400 }}');" aria-hidden="true"></span>
+          {%- else -%}
+            <span class="mai-sc__wordmark" aria-hidden="true">MAISTROS</span>
+          {%- endif -%}
+          <span class="mai-sc__kicker">
+            <strong>Tarjeta de regalo</strong>
+            <span>Golf · Pádel · Tenis</span>
+          </span>
+        </div>
+
+        <div class="mai-sc__row">
+          <span class="mai-sc__label">Para</span>
+          <span class="mai-sc__cell mai-sc__to">Socio invitado</span>
+        </div>
+        <div class="mai-sc__row mai-sc__row--value">
+          <span class="mai-sc__label">Valor</span>
+          <span class="mai-sc__cell">
+            <span class="mai-sc__amount">
+              <span{% if alpine %} x-text="formatMoney(current_price).replace(/\s|&nbsp;/g, '').replace(/\.00$/, '').replace('$', '$ ')"{% endif %}>{{ sc_amount }}</span>
+              {%- render 'mai-gc-circle', class: 'mai-sc__circle' -%}
+            </span>
+          </span>
+        </div>
+
+        <div class="mai-sc__holes">
+          <span class="mai-sc__caption">Hoyo / código · llega por correo</span>
+          <div class="mai-sc__grid" aria-hidden="true">
+            {%- for i in (1..16) -%}<span class="mai-sc__n">{{ i }}</span>{%- endfor -%}
+            {%- for i in (1..16) -%}<span class="mai-sc__blank"></span>{%- endfor -%}
+          </div>
+        </div>
+
+        <div class="mai-sc__sign">
+          <span class="mai-sc__caption">Firma del marcador</span>
+          <span class="mai-sc__signature">
+            {%- if mai_logo != blank -%}
+              <span class="mai-sc__logo mai-sc__logo--sign" style="--mai-logo: url('{{ mai_logo | image_url: width: 600 }}');" aria-hidden="true"></span>
+            {%- else -%}
+              <span class="mai-sc__wordmark" aria-hidden="true">MAISTROS</span>
+            {%- endif -%}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mai-sc-stub" aria-hidden="true">
+      <span class="mai-sc-stub__title">Hoyo 19</span>
+      <svg class="mai-sc-stub__flag" viewBox="0 0 120 120" focusable="false">
+        <ellipse cx="54" cy="104" rx="42" ry="9" fill="#E3EEE5"/>
+        <ellipse cx="54" cy="103" rx="11" ry="3.6" fill="#1F3D2C"/>
+        <line x1="54" y1="102" x2="54" y2="14" stroke="#1F3D2C" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M55 14 L100 30 L55 46 Z" fill="#C7FF5A" stroke="#1F3D2C" stroke-width="2.4" stroke-linejoin="round"/>
+      </svg>
+      <span class="mai-sc-stub__text">Se usa en línea y en tienda.</span>
+    </div>
+  </div>
+</div>

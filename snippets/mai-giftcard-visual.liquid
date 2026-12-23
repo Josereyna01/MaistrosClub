@@ -1,0 +1,6 @@
+{%- comment -%}
+  Tarjeta de regalo dibujada (sustituye las fotos en productos gift card).
+  El monto sigue a la variante elegida (current_price del componente Alpine de main-product).
+{%- endcomment -%}
+{%- assign gc_amount = product.selected_or_first_available_variant.price | money_without_trailing_zeros | remove: ' ' -%}
+{%- render 'mai-gc-scene', amount: gc_amount, currency: 'MXN', alpine: true -%}

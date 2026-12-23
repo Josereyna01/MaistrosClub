@@ -1,0 +1,25 @@
+{%- comment -%}
+  Encabezado de colección limpio: ruta, título, frase y número de productos a la derecha.
+  Se llama desde sections/image-with-text-overlay.liquid.
+  Parámetros: phrase (frase de la colección), count (número de productos), slim (true en página 2+ o con filtros)
+{%- endcomment -%}
+{%- liquid
+  assign coll_title = collection.title
+  if coll_title == 'Productos'
+    assign coll_title = 'Todo el swag'
+  endif
+-%}
+<header class="mai-hero{% if slim %} mai-hero--slim{% endif %}">
+  <nav class="mai-hero__crumbs" aria-label="Ruta">
+    <a href="{{ routes.root_url }}">Inicio</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ coll_title }}</span>
+  </nav>
+  <div class="mai-hero__row">
+    <div>
+      <h1 class="mai-hero__title">{{ coll_title }}</h1>
+      {%- if phrase != blank -%}<p class="mai-hero__phrase">{{ phrase }}</p>{%- endif -%}
+    </div>
+    <p class="mai-hero__count">{{ count }} {% if count == 1 %}producto{% else %}productos{% endif %}</p>
+  </div>
+</header>

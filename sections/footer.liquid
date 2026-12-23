@@ -1,0 +1,448 @@
+{%- liquid
+  assign locale_selector = false
+  assign country_selector = false
+
+  if section.settings.show_country_selector and localization.available_countries.size > 1
+    assign country_selector = true
+  endif
+  if section.settings.show_locale_selector and shop.published_locales.size > 1
+    assign locale_selector = true
+  endif
+
+-%}
+
+<style>
+[data-color-scheme="footer"] {
+  --color-scheme-accent: var(--color-{{ section.settings.color_scheme }}-accent);
+  --color-scheme-text: var(--color-{{ section.settings.color_scheme }}-text);
+  --color-scheme-background: var(--color-{{ section.settings.color_scheme }}-background);
+  --color-scheme-background-hex: var(--color-{{ section.settings.color_scheme }}-background-hex);
+  --color-scheme-meta: var(--color-{{ section.settings.color_scheme }}-meta);
+  --color-scheme-text--overlay: var(--color-{{ section.settings.color_scheme }}-text--overlay);
+  --color-scheme-accent--overlay: var(--color-{{ section.settings.color_scheme }}-accent--overlay);
+  --color-scheme-accent-placeholder: var(--color-{{ section.settings.color_scheme }}-text-placeholder);
+}
+</style>
+
+<footer class="mai-ft" data-section-id="{{ section.id }}" data-section-type="footer" data-color-scheme="footer">
+  {%- comment -%}
+    Footer: franja chartreuse del newsletter (texto · MAI · formulario), cuerpo negro con
+    marca / Tienda / Información / Escríbenos, remate "Nos vemos en el hoyo 19" con MAI y barra legal.
+    El menú del footer se reparte solo: redes → íconos, privacidad/términos → barra legal,
+    "Tienda" (/collections/all) → "Ver todo" en la columna Tienda, lo demás → Información.
+  {%- endcomment -%}
+  {%- liquid
+    assign mai_social_names = 'instagram,facebook,youtube,tiktok,twitter,x,pinterest,spotify,whatsapp' | split: ','
+    assign mai_info_list = section.blocks.first.settings.main_linklist | default: 'footer'
+    assign mai_all_url = routes.all_products_collection_url
+    assign mai_wa = section.settings.footer_whatsapp | remove: ' ' | remove: '-' | remove: '(' | remove: ')' | remove: '+'
+    if mai_wa.size == 10
+      assign mai_wa = '52' | append: mai_wa
+    endif
+  -%}
+  {% if section.settings.show_newsletter %}
+    <div class="mai-ft__newsband">
+      <div class="mai-ft__news">
+        <div class="mai-ft__news-copy">
+          <h2 class="mai-ft__news-title">{{ section.settings.newsletter_section_title | default: 'Únete al club' }}</h2>
+          {%- if section.settings.newsletter_subheading != blank -%}
+            <div class="mai-ft__news-text">{{ section.settings.newsletter_subheading }}</div>
+          {%- endif -%}
+        </div>
+        <img class="mai-ft__mai" src="{{ 'mai-personaje-relleno.png' | asset_url }}" alt="" width="480" height="406" loading="lazy">
+        {%- form 'customer', id: 'MaiFooterNews', class: 'mai-ft__news-form' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          {%- if form.posted_successfully? -%}
+            <p class="mai-ft__news-ok" role="status" tabindex="-1">¡Listo! Ya eres parte del club. Nos vemos en tu correo.</p>
+          {%- else -%}
+            <label for="MaiFooterEmail">Tu correo</label>
+            <div class="mai-ft__news-row">
+              <input id="MaiFooterEmail" type="email" name="contact[email]" autocomplete="email" required placeholder="tu@correo.com" spellcheck="false" autocapitalize="off"
+                {% if form.errors %}aria-invalid="true" aria-describedby="MaiFooterNewsError"{% else %}aria-describedby="MaiFooterNewsHint"{% endif %}>
+              <button type="submit" data-mai-busy="Jalando…">Jalo</button>
+            </div>
+            {%- if form.errors -%}
+              {%- assign mai_err = form.errors.messages['email'] | default: '' | downcase -%}
+              <p class="mai-ft__news-err" id="MaiFooterNewsError" role="alert">
+                {%- if mai_err contains 'taken' or mai_err contains 'uso' or mai_err contains 'exist' -%}
+                  Ese correo ya está en el club. ¿Quieres probar con otro?
+                {%- else -%}
+                  Ese correo no jaló. Revisa que esté completo, como tu@correo.com.
+                {%- endif -%}
+              </p>
+            {%- else -%}
+              <p class="mai-ft__news-hint" id="MaiFooterNewsHint">Sin spam. Te sales cuando quieras.</p>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+    </div>
+    <script>
+      (function () {
+        var f = document.getElementById('MaiFooterNews');
+        if (!f) return;
+        var ok = f.querySelector('.mai-ft__news-ok');
+        if (ok && location.hash.indexOf('MaiFooterNews') > -1) ok.focus();
+        f.addEventListener('submit', function () {
+          var b = f.querySelector('[data-mai-busy]');
+          if (!b) return;
+          setTimeout(function () { b.disabled = true; b.textContent = b.dataset.maiBusy; }, 0);
+        });
+      })();
+    </script>
+  {% endif %}
+  <div class="mai-ft__wrap">
+    <div class="mai-ft__main">
+      <div class="mai-ft__brand" {{ section.blocks.first.shopify_attributes }}>
+        <a class="mai-ft__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name }}, inicio">
+          {%- if section.settings.logo != blank -%}
+            {%- assign mai_logo_h = 220 | divided_by: section.settings.logo.aspect_ratio | round -%}
+            {{ section.settings.logo | image_url: width: 440 | image_tag: alt: '', width: 220, height: mai_logo_h, loading: 'lazy' }}
+          {%- else -%}<span>{{ shop.name }}</span>{%- endif -%}
+        </a>
+        {%- if section.settings.text_text != blank -%}<div class="mai-ft__about">{{ section.settings.text_text }}</div>{%- endif -%}
+        <ul class="mai-ft__social" role="list">
+          {%- for link in linklists[mai_info_list].links -%}
+            {%- assign mai_name = link.title | downcase | strip -%}
+            {%- if mai_social_names contains mai_name -%}
+              <li><a href="{{ link.url }}" target="_blank" rel="noopener" aria-label="{{ link.title }} (abre en otra pestaña)">
+                {%- case mai_name -%}
+                  {%- when 'instagram' -%}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>
+                  {%- when 'facebook' -%}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3z"/></svg>
+                  {%- when 'youtube' -%}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg>
+                  {%- when 'tiktok' -%}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.6 3c.4 2.2 1.8 3.6 4 3.8v3.1a7.3 7.3 0 0 1-4-1.2v6.4a5.9 5.9 0 1 1-5.9-5.9h.6v3.2a2.8 2.8 0 1 0 2.2 2.7V3h3.1z"/></svg>
+                  {%- else -%}<span>{{ link.title | slice: 0 }}</span>
+                {%- endcase -%}
+              </a></li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+
+      <nav class="mai-ft__col mai-ft__col--shop" aria-labelledby="MaiFtTienda">
+        <h2 id="MaiFtTienda">Tienda</h2>
+        <ul role="list">
+          {%- for link in linklists['main-menu'].links -%}
+            {%- assign mai_url = link.url -%}
+            {%- if mai_url == '#' and collections[link.handle] != blank -%}{%- assign mai_url = collections[link.handle].url -%}{%- endif -%}
+            <li><a href="{{ mai_url }}">{{ link.title | downcase | capitalize }}</a></li>
+          {%- endfor -%}
+          <li><a class="mai-ft__all" href="{{ mai_all_url }}">Ver todo <span aria-hidden="true">→</span></a></li>
+        </ul>
+      </nav>
+
+      <nav class="mai-ft__col mai-ft__col--info" aria-labelledby="MaiFtInfo">
+        <h2 id="MaiFtInfo">Información</h2>
+        <ul role="list">
+          {%- for link in linklists[mai_info_list].links -%}
+            {%- assign mai_name = link.title | downcase | strip -%}
+            {%- if mai_social_names contains mai_name -%}{%- continue -%}{%- endif -%}
+            {%- if link.url contains 'privacy-policy' or link.url contains 'terms-of-service' or link.url == mai_all_url -%}{%- continue -%}{%- endif -%}
+            <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+
+      <div class="mai-ft__col mai-ft__col--talk">
+        <h2>Escríbenos</h2>
+        <ul role="list">
+          {%- if section.settings.footer_whatsapp != blank -%}
+            <li><a href="https://wa.me/{{ mai_wa }}" target="_blank" rel="noopener"><span class="mai-ft__talk-k">WhatsApp</span>{{ section.settings.footer_whatsapp }}</a></li>
+          {%- endif -%}
+          {%- if shop.email != blank -%}
+            <li><a href="mailto:{{ shop.email }}"><span class="mai-ft__talk-k">Correo</span>{{ shop.email }}</a></li>
+          {%- endif -%}
+          {%- if section.settings.footer_service != blank -%}
+            <li><p class="mai-ft__service">{{ section.settings.footer_service }}</p></li>
+          {%- endif -%}
+        </ul>
+      </div>
+    </div>
+
+    {%- comment -%} Remate de marca: MAI se despide {%- endcomment -%}
+    <div class="mai-ft__bye">
+      <p class="mai-ft__bye-text">{{ section.settings.footer_signoff | default: 'Nos vemos en el hoyo 19.' }}</p>
+      <img class="mai-ft__bye-mai" src="{{ 'mai-personaje-relleno.png' | asset_url }}" alt="" width="480" height="406" loading="lazy">
+      {%- if section.settings.logo != blank -%}
+        {%- assign mai_bye_h = 900 | divided_by: section.settings.logo.aspect_ratio | round -%}
+        <span class="mai-ft__bye-logo">{{ section.settings.logo | image_url: width: 1800 | image_tag: alt: '', width: 900, height: mai_bye_h, loading: 'lazy' }}</span>
+      {%- endif -%}
+    </div>
+
+    <div class="mai-ft__bottom">
+      <div class="mai-ft__legal">
+        <span>&copy; {{ 'now' | date: "%Y" }} {{ shop.name | capitalize }}</span>
+        {%- if shop.privacy_policy != blank -%}<a href="{{ shop.privacy_policy.url }}">Privacidad</a>{%- endif -%}
+        {%- if shop.terms_of_service != blank -%}<a href="{{ shop.terms_of_service.url }}">Términos</a>{%- endif -%}
+      </div>
+      <p class="mai-ft__sign">Chill &amp; Play Apparel Co.</p>
+      {% if section.settings.show_payment_icons %}
+        {% unless shop.enabled_payment_types == empty %}
+          <div class="mai-ft__pay">
+            <h2 class="visually-hidden">{{ 'general.payment.method' | t }}</h2>
+            <ul class="mai-ft__pay-list" role="list">
+              {% for type in shop.enabled_payment_types %}
+                <li>{{ type | payment_type_svg_tag: class: 'mai-ft__pay-icon' }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endunless %}
+      {% endif %}
+      {%- if country_selector or locale_selector -%}
+        <div class="flex flex-wrap items-center justify-between lg:justify-end mb-4 lg:mb-0 lg:flex-1">
+          {%- form 'localization', data-disclosure-form: '' -%}
+            {%- if locale_selector -%}
+              <div class="inline-block {% if country_selector and locale_selector %}mr-4{% endif %}">
+                <h2 class="visually-hidden" id="lang-heading">
+                  {{ 'general.language.dropdown_label' | t }}
+                </h2>
+                <div class="relative" data-disclosure-locale>
+                  <button type="button" class="text-sm border-b-text border-scheme-text py-1" aria-expanded="false" aria-controls="lang-list" aria-describedby="lang-heading" data-disclosure-toggle>
+                    {{ form.current_locale.endonym_name }}
+                    <span class="inline-block ml-1 w-3 fill-current">
+                      {% render 'icon-chevron-down' %}
+                    </span>
+                  </button>
+                  <ul id="lang-List" class="disclosure-list absolute bg-scheme-background opacity-0 top-0 lg:left-auto lg:right-0 transform transition-opacity border-text border-theme-color py-1 sm:py-2" data-disclosure-list inert>
+                    {% for locale in form.available_locales %}
+                      <li class="text-xs sm:text-sm">
+                        <a class="block p-2" href="#" lang="{{ locale.iso_code }}" {% if locale.iso_code == form.current_locale.iso_code %}aria-current="true"{% endif %} data-value="{{ locale.iso_code }}" data-disclosure-option>
+                          <span class="{% if locale.iso_code == form.current_locale.iso_code %}border-scheme-text border-b-text{% else %}border-transparent border-b-text{% endif %}">{{ locale.endonym_name }}</span>
+                        </a>
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                  <input type="hidden" name="locale_code" id="LocaleSelector" value="{{ form.current_locale.iso_code }}" data-disclosure-input/>
+                </div>
+              </div>
+            {%- endif -%}
+            {%- if country_selector -%}
+              <div class="inline-block">
+                <h2 class="visually-hidden" id="country-heading">
+                  {{ 'general.country.dropdown_label' | t }}
+                </h2>
+                <div class="relative" data-disclosure-country>
+                  <button type="button" class="text-sm border-b-text border-scheme-text py-1" aria-expanded="false" aria-controls="country-list" aria-describedby="country-heading" data-disclosure-toggle>
+                    {{ localization.country.name }} ({{ localization.country.currency.iso_code }} {{ localization.country.currency.symbol }})
+                    <span class="inline-block ml-1 w-3 fill-current">
+                      {% render 'icon-chevron-down' %}
+                    </span>
+                  </button>
+                  <ul id="country-list" class="disclosure-list absolute bg-scheme-background opacity-0 top-0 left-0 lg:left-auto lg:right-0 transform transition-opacity border-text border-theme-color py-1 sm:py-2" data-disclosure-list inert>
+                    {% for country in localization.available_countries %}
+                      <li class="text-xs sm:text-sm w-28 sm:w-40">
+                        <a class="block p-2" href="#" {% if country.iso_code == localization.country.iso_code %}aria-current="true"{% endif %} data-value="{{ country.iso_code }}" data-disclosure-option>
+                          <span class="{% if country.iso_code == localization.country.iso_code %}border-scheme-text border-b-text{% else %}border-transparent border-b-text{% endif %}">{{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})</span>
+                        </a>
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                  <input type="hidden" name="country_code" id="CountrySelector" value="{{ localization.country.iso_code }}" data-disclosure-input/>
+                </div>
+              </div>
+            {%- endif -%}
+          {%- endform -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</footer>
+
+
+{% if section.settings.logo != blank %}
+  <style>
+    .footer-logo-image {
+      display: block;
+      max-width: {{ section.settings.logo_max_width }}px;
+    }
+  </style>
+{% endif %}
+
+{% schema %}
+  {
+    "name": "Footer",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo image"
+      },
+      {
+        "type": "range",
+        "id": "logo_max_width",
+        "min": 50,
+        "max": 280,
+        "step": 5,
+        "unit": "px",
+        "label": "Logo width",
+        "default": 100
+      },
+      {
+      "type": "text",
+      "id": "footer_whatsapp",
+      "label": "WhatsApp del footer",
+      "default": "686 100 4295"
+    },
+    {
+      "type": "text",
+      "id": "footer_service",
+      "label": "Línea de servicio del footer",
+      "default": "Envíos a todo México · Recoge gratis en Mexicali"
+    },
+    {
+      "type": "text",
+      "id": "footer_signoff",
+      "label": "Frase de despedida",
+      "default": "Nos vemos en el hoyo 19."
+    },
+    {
+        "type": "checkbox",
+        "id": "show_payment_icons",
+        "label": "Show payment icons"
+      },
+      {
+        "type": "header",
+        "content": "Language Selector",
+        "info": "To add a language, go to your [language settings.](/admin/settings/languages)"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_locale_selector",
+        "label": "Show language selector",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Country/region selector",
+        "info": "To add a country/region, go to your [payment settings.](/admin/settings/payments)"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_country_selector",
+        "label": "Show country/region selector",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Text"
+      },
+      {
+        "type": "text",
+        "id": "text_heading",
+        "label": "Heading"
+      },
+      {
+        "id": "text_text",
+        "type": "richtext",
+        "label": "Text",
+        "default": "<p>Use this to add additional information about your store, e.g. address / contact details.</p>"
+      },
+      {
+        "type": "header",
+        "content": "Social"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_social",
+        "label": "Show social media"
+      },
+      {
+        "type": "text",
+        "id": "social_title",
+        "label": "Social heading"
+      },
+      {
+        "type": "header",
+        "content": "Newsletter"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_newsletter",
+        "label": "Show newsletter",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "newsletter_section_title",
+        "label": "Heading"
+      },
+      {
+        "type": "richtext",
+        "id": "newsletter_subheading",
+        "label": "Subheading",
+        "default": "<p>Receive special offers and first look at new products.</p>"
+      },
+      {
+        "type": "select",
+        "id": "newsletter_color_scheme",
+        "label": "Newsletter color scheme",
+        "options": [
+            { "value": "primary", "label": "Primary"},
+            { "value": "secondary", "label": "Secondary"},
+            { "value": "tertiary", "label": "Tertiary"}
+        ],
+        "default":   "secondary"
+      },
+      {
+        "type":      "header",
+        "content":   "Layout"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_grid_border",
+        "label": "Show grid border",
+        "default": false
+      },
+      {
+        "type":      "header",
+        "content":   "Colors"
+      },
+      {
+        "type": "select",
+        "id": "color_scheme",
+        "label": "Color scheme",
+        "options": [
+            { "value": "primary", "label": "Primary"},
+            { "value": "secondary", "label": "Secondary"},
+            { "value": "tertiary", "label": "Tertiary"}
+        ],
+        "default":   "primary"
+      }
+    ],
+    "blocks": [
+      {
+        "type": "menu",
+        "name": "Menu",
+        "limit": 2,
+        "settings": [
+          {
+            "type": "link_list",
+            "id": "main_linklist",
+            "label": "Menu",
+            "default": "footer",
+            "info": "This menu won't show dropdown items"
+          },
+          {
+            "type": "checkbox",
+            "id": "show_heading",
+            "label": "Show heading",
+            "default": true
+          }
+        ]
+      }
+    ]
+  }
+
+{% endschema %}
+{% comment %}
+
+This file has been rewritten to preserve the original behavior.
+
+---
+Changes:
+- from: '{% render ''social-icons'' with social_style: social_style, link_class: "mb-1",
+    section_color: section_color %}'
+  to: '{% render ''social-icons'' with social_style, social_style: social_style, link_class:
+    "mb-1", section_color: section_color %}'
+  position: 5565..5688
+{% endcomment %}

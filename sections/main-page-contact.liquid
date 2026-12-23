@@ -1,0 +1,148 @@
+{% comment %}theme-check-disable UndefinedObject{% endcomment %}
+{%- assign section_color = section.settings.color_scheme -%}
+{%- comment -%}
+  Contacto: título + tarjeta negra con las vías directas + atajos a políticas; formulario en caja gris.
+{%- endcomment -%}
+<section class="mai-contact2" data-color-scheme="{{ section_color }}">
+  <div class="mai-contact2__wrap">
+    <header class="mai-contact2__head">
+      <p class="mai-contact2__kicker">Contacto</p>
+      <h1 class="mai-contact2__title">{{ page.title }}</h1>
+      <div class="mai-contact2__text rte">{{ page.content }}</div>
+    </header>
+
+    <div class="mai-contact2__ways">
+      <img class="mai-contact2__mai" src="{{ 'mai-personaje-relleno.png' | asset_url }}" alt="" width="480" height="406" loading="lazy">
+      <h2 class="mai-contact2__h">Escríbenos directo</h2>
+      <ul role="list">
+        {%- if shop.email != blank -%}
+          <li>
+            <span class="mai-contact2__label">Correo</span>
+            <a href="mailto:{{ shop.email }}">{{ shop.email }}</a>
+          </li>
+        {%- endif -%}
+        {%- if section.settings.whatsapp != blank -%}
+          {%- assign mai_wa = section.settings.whatsapp | remove: ' ' | remove: '-' | remove: '(' | remove: ')' | remove: '+' -%}
+          {%- if mai_wa.size == 10 -%}{%- assign mai_wa = '52' | append: mai_wa -%}{%- endif -%}
+          <li>
+            <span class="mai-contact2__label">WhatsApp{% if section.settings.whatsapp_note != blank %} · {{ section.settings.whatsapp_note }}{% endif %}</span>
+            <a href="https://wa.me/{{ mai_wa }}" target="_blank" rel="noopener">{{ section.settings.whatsapp }} <span aria-hidden="true">↗</span></a>
+          </li>
+        {%- endif -%}
+        {%- if section.settings.store_address != blank -%}
+          <li>
+            <span class="mai-contact2__label">Tienda física</span>
+            <address>{{ section.settings.store_address }}</address>
+            {%- if section.settings.store_hours != blank -%}<p class="mai-contact2__note">{{ section.settings.store_hours }}</p>{%- endif -%}
+            <a class="mai-contact2__map" href="https://www.google.com/maps/search/?api=1&query={{ section.settings.store_address | url_encode }}" target="_blank" rel="noopener">Cómo llegar <span aria-hidden="true">→</span><span class="visually-hidden"> (abre Google Maps en otra pestaña)</span></a>
+          </li>
+        {%- endif -%}
+      </ul>
+    </div>
+
+    <div class="mai-contact2__form">
+      <h2 class="mai-contact2__h">Mándanos un mensaje</h2>
+      {%- assign formId = 'ContactForm' -%}
+      {% form 'contact', id: formId %}
+        {% render 'form-status', form: form, form_id: formId, section_color: section_color %}
+        <div class="mai-field-row">
+          <div class="mai-field">
+            <label for="ContactFormName">Nombre</label>
+            <input type="text" name="contact[name]" id="ContactFormName" autocomplete="name"
+              value="{% if form[name] %}{{ form[name] }}{% elsif customer %}{{ customer.name }}{% endif %}" required aria-required="true">
+          </div>
+          <div class="mai-field">
+            <label for="ContactFormEmail">Correo</label>
+            <input type="email" name="contact[email]" id="ContactFormEmail" autocomplete="email"
+              class="{% if form.errors contains 'email' %}is-error{% endif %}"
+              value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+              spellcheck="false" autocapitalize="off" required aria-required="true"
+              {% if form.errors contains 'email' %}aria-invalid="true"{% endif %}>
+          </div>
+        </div>
+        <div class="mai-field">
+          <label for="ContactFormPhone">Teléfono <span class="mai-field__opt">(opcional)</span></label>
+          <input type="tel" name="contact[phone]" id="ContactFormPhone" autocomplete="tel"
+            value="{% if form[phone] %}{{ form.phone }}{% elsif customer %}{{ customer.phone }}{% endif %}" pattern="[0-9\-+ ]*">
+        </div>
+        <div class="mai-field">
+          <label for="ContactFormMessage">Mensaje</label>
+          <textarea rows="6" name="contact[body]" id="ContactFormMessage" required aria-required="true">
+            {%- if form.body -%}{{- form.body -}}{%- endif -%}
+          </textarea>
+        </div>
+        <button type="submit" class="mai-btn mai-btn--solid mai-contact2__submit">Enviar mensaje <span aria-hidden="true">→</span></button>
+      {% endform %}
+    </div>
+
+    <nav class="mai-contact2__help" aria-labelledby="MaiContactHelp">
+      <h2 class="mai-contact2__h" id="MaiContactHelp">Antes de escribir, quizá aquí está tu respuesta</h2>
+      <ul role="list">
+        {%- if shop.shipping_policy != blank -%}<li><a href="{{ shop.shipping_policy.url }}"><span>Envíos</span><span aria-hidden="true">→</span></a></li>{%- endif -%}
+        {%- if shop.refund_policy != blank -%}<li><a href="{{ shop.refund_policy.url }}"><span>Cambios y reembolsos</span><span aria-hidden="true">→</span></a></li>{%- endif -%}
+        {%- if shop.privacy_policy != blank -%}<li><a href="{{ shop.privacy_policy.url }}"><span>Privacidad</span><span aria-hidden="true">→</span></a></li>{%- endif -%}
+      </ul>
+    </nav>
+  </div>
+</section>
+
+{%- if section.settings.override_header_footer_color_scheme -%}
+  {%- render 'header-footer-color-scheme-override', section_color: section_color -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Pages - contact",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Datos de contacto"
+    },
+    {
+      "type": "text",
+      "id": "whatsapp",
+      "label": "WhatsApp",
+      "default": "686 100 4295"
+    },
+    {
+      "type": "text",
+      "id": "whatsapp_note",
+      "label": "Nota de WhatsApp",
+      "default": "Lunes a sábado"
+    },
+    {
+      "type": "textarea",
+      "id": "store_address",
+      "label": "Dirección de la sucursal",
+      "default": "Calz. Macristy de Hermosillo 820, Local 3, Col. Cataviña, C.P. 21240, Mexicali, B.C."
+    },
+    {
+      "type": "text",
+      "id": "store_hours",
+      "label": "Horario de la sucursal",
+      "default": "Lunes a sábado de 12:00 a 8:00 PM · Domingo cerrado"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+       "type": "select",
+       "id": "color_scheme",
+       "label": "Color scheme",
+       "options": [
+          { "value": "primary", "label": "Primary"},
+          { "value": "secondary", "label": "Secondary"},
+          { "value": "tertiary", "label": "Tertiary"}
+       ]
+    },
+    {
+      "type": "checkbox",
+      "id": "override_header_footer_color_scheme",
+      "label": "Use this color scheme for header and footer",
+      "info": "This will only apply to the contact page template",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

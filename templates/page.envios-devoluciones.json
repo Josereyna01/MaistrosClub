@@ -1,0 +1,53 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page-collapsible-tabs",
+      "disabled": true,
+      "settings": {
+        "content_width": "lg:w-full",
+        "content_position": "lg:justify-start",
+        "one_tab_at_a_time": false,
+        "open_first_tab": false,
+        "color_scheme": "primary",
+        "override_header_footer_color_scheme": false
+      }
+    },
+    "fa157d2a-99dd-40b0-ae0b-c5177b4b692a": {
+      "type": "rich-text",
+      "custom_css": [
+        "h2 {text-transform: uppercase; font-family: \"OkomitoMedium\"; letter-spacing: 0 !important; white-space: nowrap;}",
+        "p {margin-bottom: 3rem;}",
+        "section {@media (max-width: 1023px) {padding-top: 3rem; }}"
+      ],
+      "settings": {
+        "title": "",
+        "heading_size_mobile": "text-lg",
+        "heading_size_desktop": "default",
+        "text": "<h2>Envíos</h2><p>Realizamos envíos a toda la república, consulta tu ubicación al momento de tu compra para conocer los costos de envío.</p><h2>Devoluciones</h2><p>Lo dudamos, pero si tu producto no es lo que esperabas, te ofrecemos XYZ.</p>",
+        "text_size_mobile": "text-lg",
+        "text_size_desktop": "default",
+        "font": "body",
+        "text_alignment": "text-left",
+        "cta_link": "",
+        "cta_text": "",
+        "cta_style": "link",
+        "desktop_width": "half",
+        "desktop_alignment": "left",
+        "color_scheme": "primary"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "fa157d2a-99dd-40b0-ae0b-c5177b4b692a"
+  ]
+}

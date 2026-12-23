@@ -1,0 +1,149 @@
+{%- comment -%}
+  Foto de escritorio vertical en un hero de pantalla completa: estirarla a todo lo ancho la
+  amplía ~2x (borrosa) y corta la cabeza. En escritorio se parte en dos: foto a la derecha a
+  su tamaño real, texto a la izquierda sobre Verde de marca. Una foto horizontal sigue a sangre.
+{%- endcomment -%}
+{%- liquid
+  assign mai_portrait_desktop = false
+  if image != blank and image.aspect_ratio < 1
+    if height == 'full_screen' or height == 'full_height'
+      assign mai_portrait_desktop = true
+    endif
+  endif
+-%}
+<div class="bg-scheme-background border-t-grid border-grid-color relative overflow-hidden {% if height == 'full_screen' %}h-screen-header{% elsif height == 'full_height' %}h-full{% else %}h-auto{% endif %}{% if mai_portrait_desktop %} mai-portrait-desktop{% endif %}" data-color-scheme="{{ background }}">
+  <div class="{% unless settings.fill_image_to_border_edge %}p-2 lg:p-4 {% endunless %} {% if indent_image %}p-8 lg:p-16{% endif %} h-full w-full">
+    <div class="{% if settings.fill_image_to_border_edge == false or height == 'full_screen' or height == 'full_height' %}relative h-full w-full{% endif %}">
+    {% if image != blank %}
+      {% if image_mobile != blank %}
+      <div class="hidden lg:block">
+      {% endif %}
+
+      {% if height == 'full_screen' or height == 'full_height' %}
+        {% render 'image-object' with image, image: image %}
+      {% else %}
+        {% render 'responsive-image' with image, image: image %}
+      {% endif %}
+
+      {% if image_mobile != blank %}
+      </div>
+      {% endif %}
+
+      {% if image_mobile != blank %}
+      <div class="lg:hidden">
+        {% assign image = image_mobile %}
+        {% if height == 'full_screen' or height == 'full_height' %}
+          {% render 'image-object' with image, image: image %}
+        {% else %}
+          {% render 'responsive-image' with image, image: image %}
+        {% endif %}
+      </div>
+      {% endif %}
+    {% else %}
+      <div class="bg-placeholder-bg p-8 text-placeholder {% if height == 'full_screen' or height == 'full_height' %}absolute top-0 right-0 bottom-0 left-0{% endif %}">
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg w-full h-full text-text fill-current' }}
+      </div>
+    {% endif %}
+    </div>
+  </div>
+
+  {%- comment -%} Velo inferior: garantiza contraste del texto blanco sobre cualquier foto {%- endcomment -%}
+  {%- if title != blank or text != blank or cta_text != blank -%}
+    {%- unless text_color == 'primary' or text_color == 'secondary' or text_color == 'black' -%}
+      <div class="mai-scrim{% if responsive_image_counter == blank %} mai-scrim--banner{% endif %}" aria-hidden="true"></div>
+    {%- endunless -%}
+  {%- endif -%}
+
+  {%- if mai_portrait_desktop -%}
+    {%- comment -%} Líneas de cancha (brandbook p.30) en el panel del slide partido; solo escritorio {%- endcomment -%}
+    <svg class="mai-court" aria-hidden="true" focusable="false" viewBox="0 0 360 780" preserveAspectRatio="xMidYMid meet">
+      <g fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke">
+        <rect x="1" y="1" width="358" height="778" vector-effect="non-scaling-stroke"/>
+        <line x1="45" y1="1" x2="45" y2="779" vector-effect="non-scaling-stroke"/>
+        <line x1="315" y1="1" x2="315" y2="779" vector-effect="non-scaling-stroke"/>
+        <line x1="45" y1="180" x2="315" y2="180" vector-effect="non-scaling-stroke"/>
+        <line x1="45" y1="600" x2="315" y2="600" vector-effect="non-scaling-stroke"/>
+        <line x1="180" y1="180" x2="180" y2="600" vector-effect="non-scaling-stroke"/>
+        <line x1="1" y1="390" x2="359" y2="390" stroke-dasharray="4 6" vector-effect="non-scaling-stroke"/>
+      </g>
+    </svg>
+  {%- endif -%}
+
+  <div class="absolute top-0 left-0 right-0 bottom-0 z-10">
+    <div class="alignment-config mai-overlay w-full h-full flex {{ content_position | default: 'justify-start items-end text-left' }}">
+      <div class="{{ content_width_desktop }} text-scheme-text" data-color-scheme="{{ text_color }}">
+        {% if responsive_image_counter != blank %}
+          <p class="mai-counter" aria-hidden="true">
+            <span class="mai-counter__dot">{{ responsive_image_counter }}</span>
+            {%- if responsive_image_total != blank -%}<span class="mai-counter__total">de {{ responsive_image_total }}</span>{%- endif -%}
+          </p>
+        {% endif %}
+        {% if title != blank %}
+          {%- comment -%} El primer slide del hero es el h1 de la página {%- endcomment -%}
+          {%- if mai_is_hero and responsive_image_counter == 1 -%}
+            <h1 class="mai-overlay__title font-heading {{ heading_size_class }} break-words">{{ title }}</h1>
+          {%- else -%}
+            <h2 class="mai-overlay__title font-heading {{ heading_size_class }} break-words">{{ title }}</h2>
+          {%- endif -%}
+        {% endif %}
+
+        {% if text != blank %}
+        <div class="rte text-base mt-4">
+          {{ text }}
+        </div>
+        {% endif %}
+
+        {% if cta_link != blank and cta_text != '' %}
+        <div class="mt-8 text-0">
+          {%- case cta_style -%}
+          {%- when 'link' -%}
+            {%- render 'link-underline',
+              section_color: text_color,
+              text: cta_text,
+              link: cta_link
+            -%}
+          {%- when 'button' -%}
+            {%- comment -%} Interno = CTA primario chartreuse; externo (redes) = secundario con contorno y nueva pestaña {%- endcomment -%}
+            {%- assign mai_external = false -%}
+            {%- if cta_link contains 'instagram.com' or cta_link contains 'facebook.com' or cta_link contains 'tiktok.com' or cta_link contains 'youtube.com' -%}{%- assign mai_external = true -%}{%- endif -%}
+            <a href="{{ cta_link }}" {% if mai_external %}target="_blank" rel="noopener"{% endif %} class="{% if mai_external %}mai-cta-secondary{% else %}mai-cta-primary{% endif %} inline-flex justify-center items-center text-base px-8 py-2 {% render 'button-style', section_color: text_color %}">
+              <span class="{% if settings.button_uppercase %}uppercase{% endif %} flex items-center">{{ cta_text }}{% if settings.buttons_show_arrow %}&nbsp;{% render 'icon-next' %}{% endif %}</span>
+            </a>
+          {%- endcase -%}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% comment %}
+
+This file has been rewritten to preserve the original behavior.
+
+---
+Changes:
+- from: |-
+    {% render 'image-object' with
+              image: image
+            %}
+  to: "{% render 'image-object' with image, image: image %}"
+  position: 745..797
+- from: |-
+    {% render 'responsive-image' with
+              image: image
+            %}
+  to: "{% render 'responsive-image' with image, image: image %}"
+  position: 823..879
+- from: |-
+    {% render 'image-object' with
+                image: image
+              %}
+  to: "{% render 'image-object' with image, image: image %}"
+  position: 1155..1207
+- from: |-
+    {% render 'responsive-image' with
+                image: image
+              %}
+  to: "{% render 'responsive-image' with image, image: image %}"
+  position: 1237..1293
+{% endcomment %}

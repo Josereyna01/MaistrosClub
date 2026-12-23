@@ -1,0 +1,38 @@
+{%- comment -%}
+  Tarjeta de regalo Maistros (frente): cancha de pádel vista desde arriba, pelota de golf,
+  brillo de plástico y monto en relieve. La usan el producto gift card, el canje y la hoja impresa.
+  Parámetros:
+  - amount: texto del monto, p. ej. "$500"
+  - currency: "MXN"
+  - alpine: true en el producto (el monto sigue a la variante con x-text)
+{%- endcomment -%}
+{%- assign mai_logo = images['logo.svg'] -%}
+<div class="mai-gc" role="img" aria-label="Gift card Maistros de {{ amount }}">
+  <svg class="mai-gc__court" viewBox="0 0 400 252" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <rect x="20" y="20" width="360" height="212" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <line x1="75" y1="20" x2="75" y2="232" stroke="currentColor" stroke-width="1.3"/>
+    <line x1="325" y1="20" x2="325" y2="232" stroke="currentColor" stroke-width="1.3"/>
+    <line x1="75" y1="126" x2="325" y2="126" stroke="currentColor" stroke-width="1.3"/>
+    <line class="mai-gc__net" x1="200" y1="12" x2="200" y2="240" stroke="currentColor" stroke-width="7" stroke-dasharray="1.6 2.4"/>
+    <line x1="200" y1="12" x2="200" y2="240" stroke="currentColor" stroke-width="1.6"/>
+  </svg>
+  <span class="mai-gc__sheen" aria-hidden="true"></span>
+
+  <div class="mai-gc__top">
+    <div class="mai-gc__brand">
+      {%- if mai_logo != blank -%}
+        <span class="mai-gc__logo" style="--mai-logo: url('{{ mai_logo | image_url: width: 400 }}');" aria-hidden="true"></span>
+      {%- else -%}
+        <span class="mai-gc__wordmark" aria-hidden="true">MAISTROS</span>
+      {%- endif -%}
+      <span class="mai-gc__club" aria-hidden="true">Swing &amp; Swag Club</span>
+    </div>
+    <span class="mai-gc__ball" aria-hidden="true">{% render 'icon-mai-ball', class: 'mai-gc__ball-svg' %}</span>
+  </div>
+
+  <div class="mai-gc__bottom">
+    <span class="mai-gc__label">Gift card</span>
+    <span class="mai-gc__amount"{% if alpine %} x-text="formatMoney(current_price).replace(/\s|&nbsp;/g, '').replace(/\.00$/, '')"{% endif %}>{{ amount }}</span>
+    <span class="mai-gc__currency">{{ currency | default: 'MXN' }}</span>
+  </div>
+</div>

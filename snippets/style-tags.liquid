@@ -1,0 +1,17 @@
+
+{% comment %} Unminified theme stylesheet:
+<link href="{{ 'theme.css' | asset_url }}" rel="stylesheet">
+{% endcomment %}
+<script>
+function onLoadStylesheet() {
+          var url = "{{ 'theme.min.css' | asset_url }}";
+          var link = document.querySelector('link[href="' + url + '"]');
+          link.loaded = true;
+          link.dispatchEvent(new CustomEvent('stylesLoaded'));
+        }
+        window.theme_stylesheet = '{{ 'theme.min.css' | asset_url }}';
+</script>
+<link rel="stylesheet" href="{{ 'theme.min.css' | asset_url }}" media="print" onload="this.media='all';onLoadStylesheet();">
+<noscript><link rel="stylesheet" href="{{ 'theme.min.css' | asset_url }}"></noscript>
+{%- comment -%} Refinamientos de marca Maistros: va después de theme.min.css para tener prioridad en la cascada {%- endcomment -%}
+<link rel="stylesheet" href="{{ 'maistros-refinements.css' | asset_url }}">

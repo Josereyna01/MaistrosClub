@@ -1,0 +1,178 @@
+{%- liquid
+  assign collection = collections[section.settings.collection]
+  assign section_color = section.settings.color_scheme
+  assign heading_size_class = section.settings.heading_size
+  assign collection_length = collection.products.size | divided_by: 3 
+  assign collection_remanant = collection.products.size | modulo: 3
+-%}
+<section class="mai-coll-slideshow relative bg-scheme-background text-scheme-text {% if settings.fill_image_to_border_edge %}pb-1{% else %}pb-1{% endif %}" data-section-type="slideshow" data-section-id="{{ section.id }}" data-slide-speed="{{ section.settings.slide_speed }}" {% if section.settings.auto_rotate %}data-auto-rotate="true"{% endif %} data-color-scheme="{{ section_color }}">
+  <div class="splide" data-splide='{"autoplay":{{ section.settings.auto_rotate }}, "interval": {{ section.settings.slide_speed }} }'>
+    <button class="splide__autoplay-control absolute top-0 left-0 z-10 p-2 opacity-0 transition-opacity"
+            aria-label="{{ 'sections.slideshow.pause_slideshow' | t }}"
+            data-play="{{ 'sections.slideshow.rotate_slideshow' | t }}"
+            data-pause="{{ 'sections.slideshow.pause_slideshow' | t }}">
+      <span class="flex items-center justify-center relative">
+        <span class="splide__pause inline-block w-6">{% render 'icon-pause' %}</span>
+        <span class="splide__play inline-block w-6">{% render 'icon-play' %}</span>
+      </span>
+    </button>
+    <div class="splide__track {% if settings.fill_image_to_border_edge %}border-b-grid border-grid-color{% endif %}">
+      <div class="mai-coll-slideshow__label absolute top-0 bottom-0 w-full flex items-end p-4 justify-start lg:p-8 z-10" style="pointer-events: none;">
+        <h2 class="{{ heading_size_class }} text-black uppercase" style="font-family: 'TuskerGrotesk';">{{ collection.title }}</h2>
+      </div>
+      <div class="splide__list">
+        {% for i in (1..collection_length) %}
+          <div class="splide__slide flex" data-index="{{ forloop.index0 }}">
+            {%- assign index_start = forloop.index0 | times: 3 -%}
+            {% for product in collection.products offset: index_start limit: 3 %}
+              <a href="{{ product.url | within: collection }}" style="width: 33.33%;" class="flex">
+                {%- render 'responsive-image' with image, image: product.featured_image -%}
+              </a>
+            {% endfor %}
+          </div>
+        {% endfor %}
+        {% if collection_remanant > 0 %}
+          <div class="splide__slide flex" data-index="{{ forloop.index0 }}">
+            {%- assign products_multiple = collection.products.size | minus: collection_remanant -%}
+            {% for product in collection.products offset: products_multiple limit: collection_remanant %}
+              <a href="{{ product.url | within: collection }}" style="width: 33.33%;" class="flex">
+                {%- render 'responsive-image' with image, image: product.featured_image -%}
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="js-enabled splide__arrows text-scheme-text mr-1 lg:mr-4 text-right {% if settings.fill_image_to_border_edge %}mt-2{% endif %}">
+      <button class="splide__arrow splide__arrow--prev w-8">
+        <span class="visually-hidden">{{ 'sections.slideshow.previous_slide' | t }}</span>
+        <span class="block">
+          {% render 'icon-previous' %}
+        </span>
+      </button>
+      <button class="splide__arrow splide__arrow--next w-8">
+        <span class="visually-hidden">{{ 'sections.slideshow.next_slide' | t }}</span>
+        <span class="block">
+          {% render 'icon-next' %}
+        </span>
+      </button>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection Slideshow",
+  "disabled_on": {
+    "groups": ["header", "footer", "aside"]
+  },
+  "class": "has-full-screen-setting",
+  "settings": [
+    {
+      "id": "collection",
+      "type": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "options": [
+          { "value": "primary", "label": "Primary"},
+          { "value": "secondary", "label": "Secondary"},
+          { "value": "tertiary", "label": "Tertiary"}
+      ],
+      "default":   "primary"
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Height",
+      "options": [
+        { "value": "natural", "label": "Adapt to first slide"},
+        { "value": "full_screen", "label": "Full screen"}
+      ],
+      "default":   "natural"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        { "value": "text-sm", "label": "S"},
+        { "value": "text-base", "label": "M"},
+        { "value": "text-lg", "label": "L"},
+        { "value": "text-xl", "label": "XL"},
+        { "value": "text-2xl", "label": "2XL"},
+        { "value": "text-2xl lg:text-3xl", "label": "2XL / desktop 3XL"},
+        { "value": "text-2xl lg:text-4xl", "label": "2XL / desktop 4XL"},
+        { "value": "text-2xl lg:text-5xl", "label": "2XL / desktop 5XL" },
+        { "value": "text-2xl lg:text-6xl", "label": "2XL / desktop 6XL" },
+        { "value": "text-2xl lg:text-7xl", "label": "2XL / desktop 7XL" }
+      ],
+      "default":   "text-2xl lg:text-5xl"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_rotate",
+      "label": "Auto-rotate slides",
+      "info": "This will show a play and pause button and disable dragging."
+    },
+    {
+      "type": "select",
+      "id": "slide_speed",
+      "label": "Change slides every",
+      "options": [
+        {
+          "value": "5000",
+          "label": "5 Seconds"
+        },
+        {
+          "value": "6000",
+          "label": "6 Seconds"
+        },
+        {
+          "value": "7000",
+          "label": "7 Seconds"
+        },
+        {
+          "value": "8000",
+          "label": "8 Seconds"
+        },
+        {
+          "value": "9000",
+          "label": "9 Seconds"
+        },
+        {
+          "value": "10000",
+          "label": "10 Seconds"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection Slideshow"
+    }
+  ]
+}
+{% endschema %}
+{% comment %}
+
+This file has been rewritten to preserve the original behavior.
+
+---
+Changes:
+- from: |-
+    {%- render 'responsive-image' with
+                      image: product.featured_image
+                    -%}
+  to: "{%- render 'responsive-image' with image, image: product.featured_image -%}"
+  position: 2228..2303
+- from: |-
+    {%- render 'responsive-image' with
+                      image: product.featured_image
+                    -%}
+  to: "{%- render 'responsive-image' with image, image: product.featured_image -%}"
+  position: 2827..2902
+{% endcomment %}

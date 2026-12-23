@@ -1,0 +1,55 @@
+{%- assign form_id = 'Contact-' | append: section_id -%}
+<section class="py-theme bg-scheme-background text-scheme-text border-t-grid border-grid-color" data-color-scheme="{{ section_color }}">
+  <!-- <div class="section-x-padding lg:flex justify-center lg:items-center lg:justify-between"> -->
+  <div class="grid lg:grid-cols-12">
+    <!-- <div class=" {{ text_size_class }} {% if text_size_class contains 'xl' %}lg:w-1/2{% endif %}"> -->
+    <div class="lg:col-span-7 px-5{% if show_mai %} mai-newsletter__intro{% endif %}">
+      {%- if show_mai -%}
+        {%- comment -%} MAI (versión con relleno blanco, se ve sobre el fondo negro) {%- endcomment -%}
+        <img class="mai-newsletter__mai" src="{{ 'mai-personaje-relleno.png' | asset_url }}" alt="" aria-hidden="true" width="480" height="406" loading="lazy">
+      {%- endif -%}
+      {% if section_title != blank %}
+        <h2 class="font-heading {{ settings.base_heading_size }}" for="Email">{{ section_title | escape }}</h2>
+      {% endif %}
+
+      {% if subheading != blank %}
+        <div class="{% if section_title != blank %}mt-2 {% endif %} newsletter-description">{{ subheading }}</div>
+      {% endif %}
+    </div>
+
+    <!-- <div class="mt-theme-half lg:mt-0 {% if text_size_class contains 'xl' %}lg:w-1/2{% endif %}"> -->
+    <div class="lg:col-span-5">
+      {% form 'customer', id: form_id %}
+
+      {% if form.errors and template.suffix != 'contact' %}
+        {{ form.errors | default_errors }}
+      {% endif %}
+
+      {% if form.posted_successfully? %}
+        <p class="lg:ml-theme-half">{{ 'general.newsletter_form.confirmation' | t }}</p>
+      {% else %}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        <div class="mai-newsletter lg:ml-4">
+          <label class="mai-newsletter__label" for="Email-{{ section.id }}">{{ 'general.newsletter_form.email_placeholder' | t }}</label>
+          <div class="mai-newsletter__row">
+          <input type="email"
+            class="mai-newsletter__input font-body border-b-text border-current w-full block bg-transparent"
+            name="contact[email]"
+            id="Email-{{ section.id }}"
+            value="{% if customer.email != blank %}{{ customer.email }}{% endif %}"
+            placeholder="tucorreo@ejemplo.com"
+            autocomplete="email"
+            required
+            autocorrect="off"
+            autocapitalize="off">
+
+          <button class="mai-newsletter__btn font-body inline-flex items-center justify-center" type="submit" name="commit" id="Subscribe">
+            <span class="{% if settings.links_uppercase %}uppercase{% endif %} whitespace-nowrap">{{ 'general.newsletter_form.submit' | t }}{% if settings.links_show_arrow %}&nbsp;{% render 'icon-next' %}{% endif %}</span>
+          </button>
+          </div>
+        </div>
+      {% endif %}
+    {% endform %}
+    </div>
+  </div>
+</section>

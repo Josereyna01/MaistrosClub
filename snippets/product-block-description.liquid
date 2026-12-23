@@ -1,0 +1,78 @@
+{%- if product.gift_card? -%}
+<div class="mai-gcp-how {{ block.shopify_attributes }}">
+  <h2 class="mai-gcp-how__title">Cómo funciona</h2>
+  <dl class="mai-gcp-how__table">
+    <div><dt>Hoyo 1</dt><dd>Eliges el monto.</dd></div>
+    <div><dt>Hoyo 2</dt><dd>Llega por correo, al momento o el día que elijas.</dd></div>
+    <div><dt>Hoyo 3</dt><dd>Se usa en línea o en tienda.</dd></div>
+  </dl>
+  <p class="mai-gcp-how__note">El saldo se puede usar en varias compras hasta agotarse. Es una tarjeta digital: no lleva envío.</p>
+  {%- if product.description != blank -%}
+  <div class="mai-gcp-desc" x-data="{ open: false }">
+    <h3><button type="button" class="mai-gcp-desc__btn" @click="open = !open" :aria-expanded="open ? 'true' : 'false'" aria-controls="mai-gcp-desc-{{ section.id }}">
+      Descripción
+      <span class="mai-gcp-desc__icon" x-show="!open">{%- render 'icon-plus' -%}</span>
+      <span class="mai-gcp-desc__icon" x-show="open" x-cloak>{%- render 'icon-minus' -%}</span>
+    </button></h3>
+    <div class="rte mai-gcp-desc__body" id="mai-gcp-desc-{{ section.id }}" x-show="open" x-cloak>{{ product.description }}</div>
+  </div>
+  {%- endif -%}
+</div>
+{%- elsif product.description != blank and enable_collapsible_tabs or truncate_description -%}
+  {%- if enable_collapsible_tabs -%}
+    <div class="js-enabled accordian mt-8 {{ block.shopify_attributes }}">
+      {%- liquid
+        assign description_parts = product.description | replace: '<h2 data-mce-fragment="1">', '<h2>' | split: '<h2>'
+        assign counter = 1
+      -%}
+      {% for part in description_parts %}
+          {% unless part == blank %}
+          {% if part contains '</h2>' %}
+            {% assign part_parts = part | split: '</h2>' %}
+            {% assign heading_handle = part_parts.first | handle %}
+            <div class="{% if counter == 1 %}mt-8{% endif %} -mx-2 lg:-mx-4 section-x-padding py-2 border-t-grid border-theme-color {% if forloop.last %}border-b-grid{% endif %}" x-data="{ open: false }" x-cloak>
+              <h2 class="{{ settings.base_heading_size }}" >
+                <button @click="open = !open" class="font-body uppercase cursor-pointer flex justify-between items-center w-full" :aria-expanded="open ? true : 'false'">
+                  {{ part_parts.first }}
+                  <span class="inline-block w-5 h-5" x-show="!open">{%- render 'icon-plus' %}</span>
+                  <span class="inline-block w-5 h-5" x-show="open">{%- render 'icon-minus' %}</span></button>
+              </h2>
+              <div class="py-4 rte" x-show="open" id="{{ heading_handle }}">{{ part_parts.last }}</div>
+            </div>
+            {% assign counter = counter | plus: 1 %}
+          {% else %}
+          <div class="rte">
+          {{ part }}
+          </div>
+          {% endif %}
+        {% endunless %}
+      {% endfor %}
+    </div>
+  {%- else -%}
+    <div class="js-enabled  mt-8 {{ block.shopify_attributes }}" x-cloak>
+      <div class="rte" x-show="!showFullDescription" x-html="truncatedProductDescription"></div>
+      <button @click="showFullDescription = !showFullDescription" x-show="!showFullDescription" :aria-expanded="showFullDescription ? true : 'false'" class="mt-4 inline-flex justify-start items-center hover:text-scheme-accent text-base items-center justify-center {% if settings.links_show_underline %}border-b-text border-scheme-text hover:border-scheme-accent pb-1{% endif %} cursor-pointer">
+        <span class="{% if settings.links_uppercase %}uppercase{% endif %}">{{ 'products.product.read_more' | t }}</span>
+        <span class="inline-block w-5 h-5 ml-2">{%- render 'icon-plus' %}</span>
+      </button>
+      <div class="rte" x-show="showFullDescription">
+        {{ product.description }}
+      </div>
+    </div>
+  {%- endif -%}
+  <noscript>
+  <div class="rte mt-8">
+    {{ product.description }}
+  </div>
+  </noscript>
+{%- else -%}
+<div class="rte mt-8 {{ block.shopify_attributes }}">
+  {{ product.description }}
+</div>
+{%- endif -%}
+{%- unless product.gift_card? -%}
+<ul class="mai-promise">
+  <li><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Hecho en México</li>
+  <li><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Envíos a toda la República</li>
+</ul>
+{%- endunless -%}

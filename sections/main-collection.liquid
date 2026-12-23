@@ -1,0 +1,990 @@
+{%- liquid
+  assign counter = 0
+  assign hide_title = section.settings.hide_title
+  assign section_color = section.settings.color_scheme
+  assign show_image = section.settings.show_image
+  assign ratio = section.settings.crop | plus: 0
+  assign indent_image = section.settings.indent_image
+  assign description_color = section.settings.description_color_scheme
+  assign description_position = section.settings.description_position
+  assign product_limit = section.settings.grid | times: section.settings.rows
+  comment
+    Vista ?view=categoria (templates/collection.categoria.json): agrupa por tipo de producto
+    y ordena por nombre dentro de cada grupo. Shopify no tiene ese orden nativo, por eso
+    se trae toda la colección en una sola página y se agrupa aquí.
+  endcomment
+  assign mai_by_cat = false
+  if template.suffix == 'categoria'
+    assign mai_by_cat = true
+    assign product_limit = 250
+  endif
+  assign products_per_row = section.settings.grid
+  assign products_per_row_mobile = section.settings.grid_mobile | plus: 0
+  assign show_sort = section.settings.enable_sorting
+  assign show_filters = section.settings.enable_filtering
+  assign grid_cols = 12
+
+  assign mai_type_filter = nil
+  for f in collection.filters
+    if f.param_name == 'filter.p.product_type'
+      assign mai_type_filter = f
+    endif
+  endfor
+  assign mai_show_chips = false
+  if mai_type_filter and mai_type_filter.values.size > 1
+    assign mai_show_chips = true
+  endif
+  assign mai_gendered = false
+  if collection.handle == 'hombres' or collection.handle == 'mujeres'
+    assign mai_gendered = true
+  endif
+
+  if show_filters
+    assign total_active_values = 0
+    for filter in collection.filters
+      if mai_show_chips and filter.param_name == 'filter.p.product_type'
+        continue
+      endif
+      assign total_active_values = total_active_values | plus: filter.active_values.size
+      if filter.type == 'price_range'
+        if filter.min_value.value != blank or filter.max_value.value != blank
+          assign total_active_values = total_active_values | plus: 1
+        endif
+      endif
+    endfor
+  endif
+
+  assign show_heading_container = true
+  if hide_title
+    assign show_heading_container = false
+  endif
+  if description_position == 'under_title' and collection.description != blank
+    assign show_heading_container = true
+  endif
+  if show_image and collection.image
+    assign show_heading_container = true
+  endif
+
+  case products_per_row
+    when 2
+      assign desktop_col_span = 'lg:col-span-6'
+    when 3
+      assign desktop_col_span = 'lg:col-span-4'
+    when 4
+      assign desktop_col_span = 'lg:col-span-3'
+    when 5
+      assign grid_cols = 10
+      assign desktop_col_span = 'lg:col-span-2'
+  endcase
+
+  case products_per_row_mobile
+    when 1
+      assign mobile_col_span = 'col-span-2'
+    when 2
+      assign mobile_col_span = 'col-span-1'
+  endcase
+
+  assign desktop_grid_class = 'lg:grid-cols-' | append: grid_cols
+  assign text_width_desktop = 'lg:col-span-12 pt-theme-double pb-theme'
+  assign image_width_desktop = 'lg:col-span-12'
+
+  if section.settings.show_image and collection.image
+    case section.settings.image_size
+      when 'one-third'
+        assign text_width_desktop = 'lg:col-span-8 flex items-end py-theme'
+        assign image_width_desktop = 'lg:col-start-9 lg:col-end-13'
+      when 'one-half'
+        assign text_width_desktop = 'lg:col-span-6 flex items-end py-theme'
+        assign image_width_desktop = 'lg:col-start-7 lg:col-end-13'
+      when 'three-fifths'
+        assign text_width_desktop = 'lg:col-span-5 flex items-end py-theme'
+        assign image_width_desktop = 'lg:col-start-6 lg:col-end-13'
+      when 'two-thirds'
+        assign text_width_desktop = 'lg:col-span-4 flex items-end py-theme'
+        assign image_width_desktop = 'lg:col-start-5 lg:col-end-13'
+      when 'full-width'
+          assign collection_image_full_width = true
+    endcase
+  endif
+
+  assign center_heading = false
+  if settings.section_title_align == 'center' and collection.image == blank
+    assign center_heading = true
+  elsif settings.section_title_align == 'center' and collection_image_full_width
+    assign center_heading = true
+  endif
+
+  assign show_marquee = false
+  for block in section.blocks
+    if block.type == 'marquee'
+      assign show_marquee = true
+      assign marquee_position = block.settings.position
+      assign marquee_text_size_class = block.settings.text_size
+      assign marquee_speed_number = block.settings.speed | plus: 0
+      assign marquee_link = block.settings.link
+      assign marquee_text = block.settings.text
+      assign marquee_font = block.settings.font
+      assign marquee_section_color = block.settings.color_scheme
+      assign marquee_direction = block.settings.direction
+      assign marquee_shopify_attributes = block.shopify_attributes
+      assign marquee_repeat_text = block.settings.repeat_text 
+    endif
+  endfor
+-%}
+
+{%- if show_marquee and marquee_position == 'top' -%}
+<section class="border-t-grid border-grid-color" {{ marquee_shopify_attributes }}>
+  {% render 'marquee' with id, id: section.id, text_size_class: marquee_text_size_class, speed_number: marquee_speed_number, link: marquee_link, text: marquee_text, font: marquee_font, section_color: marquee_section_color, direction: marquee_direction, marquee_repeat_text: marquee_repeat_text %}
+</section>
+{%- endif -%}
+{% paginate collection.products by product_limit %}
+  <section id="main-collection-product-grid" data-id="{{ section.id }}" class="bg-scheme-background text-scheme-text collection border-t-grid border-theme-color transition-opacity duration-200 ease-in-out" data-section-type="collection" data-section-id="{{ section.id }}" x-data="ThemeSection_collection()" x-init="mounted()" data-color-scheme="{{ section_color }}">
+    {%- if show_heading_container -%}
+    <div class="grid grid-cols-1 lg:grid-cols-12 grid-flow-row-dense bg-border gap-gutter overflow-hidden border-b-grid border-theme-color">
+      {% if show_image and collection.image %}
+        <div class="{{ image_width_desktop }} bg-scheme-background {% unless settings.fill_image_to_border_edge %}p-2 lg:p-4 h-full w-full{% endunless %}">
+          <div class="relative min-h-full {% if indent_image %}p-8 lg:p-16{% endif %}">
+            {% render 'image-crop' with image, image: collection.image, ratio: ratio %}
+          </div>
+        </div>
+      {% endif %}
+      <div class="{{ text_width_desktop }} bg-scheme-background section-x-padding {% if center_heading %}text-center{% endif %}">
+        <div>
+          {% if collection.title == 'Productos' %}
+            {% assign collection_title = 'Todo el swag' %}
+          {% else %}
+            {% assign collection_title = collection.title %}
+          {% endif %}
+          {% unless hide_title %}
+          <h1 class="font-heading {{ settings.template_heading_size }}">{{ collection_title }}</h1>
+          {% endunless %}
+          {% if description_position == 'under_title' and collection.description != blank %}
+            <!-- <div class="rte mt-4">{{ collection.description }}</div> -->
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- if show_marquee and marquee_position == 'under_title' -%}
+    <aside class="border-b-grid border-grid-color" {{ marquee_shopify_attributes }}>
+      {% render 'marquee' with id, id: section.id, text_size_class: marquee_text_size_class, speed_number: marquee_speed_number, link: marquee_link, text: marquee_text, font: marquee_font, section_color: marquee_section_color, direction: marquee_direction, marquee_repeat_text: marquee_repeat_text %}
+    </aside>
+    {%- endif -%}
+
+    {%- if mai_show_chips -%}
+      {%- liquid
+        assign mai_active_type = mai_type_filter.active_values.first
+        if mai_active_type
+          assign mai_type_base = mai_active_type.url_to_remove
+          if mai_type_base contains '?'
+            assign mai_type_sep = '&'
+          else
+            assign mai_type_sep = '?'
+          endif
+          assign mai_all_href = mai_type_base
+        else
+          assign mai_all_href = collection.url
+          if collection.sort_by != blank
+            assign mai_all_href = mai_all_href | append: '?sort_by=' | append: collection.sort_by
+          endif
+        endif
+      -%}
+      <nav class="mai-typepills" aria-label="Tipo de prenda" data-mai-typechips>
+        <ul class="mai-typepills__list">
+          <li><a class="mai-typepill{% if mai_type_filter.active_values.size == 0 %} is-active{% endif %}" data-mai-type="" href="{{ mai_all_href }}"{% if mai_type_filter.active_values.size == 0 %} aria-current="page"{% endif %}>Todo</a></li>
+          {%- for v in mai_type_filter.values -%}
+            {%- if v.count > 0 or v.active -%}
+              {%- assign mai_val = v.value | replace: '&amp;', '&' -%}
+              <li><a class="mai-typepill{% if v.active %} is-active{% endif %}" data-mai-type="{{ mai_val | escape }}" href="{% if mai_active_type %}{{ mai_type_base }}{{ mai_type_sep }}{{ v.param_name }}={{ mai_val | url_encode }}{% else %}{{ v.url_to_add }}{% endif %}"{% if v.active %} aria-current="page"{% endif %}>{{ v.label }}</a></li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </nav>
+      <script>
+        (function () {
+          var nav = document.currentScript.previousElementSibling;
+          var active = nav.querySelector('.is-active');
+          if (active && nav.scrollWidth > nav.clientWidth) {
+            nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+          }
+          var sync = function () { nav.classList.toggle('is-scrolled-end', nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 2); };
+          nav.addEventListener('scroll', sync, { passive: true }); sync();
+          nav.addEventListener('click', function (e) {
+            var a = e.target.closest('[data-mai-type]');
+            if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+            e.preventDefault();
+            var p = new URLSearchParams(window.location.search);
+            p.delete('filter.p.product_type'); p.delete('page');
+            if (a.dataset.maiType) p.set('filter.p.product_type', a.dataset.maiType);
+            var q = p.toString();
+            window.location.href = window.location.pathname + (q ? '?' + q : '');
+          });
+        })();
+      </script>
+    {%- endif -%}
+
+    {% if section.settings.linklist != blank %}
+      <div class="border-b-grid border-grid-color relative">
+        <div class="bg-gradient-to-r from-scheme-background-0 via-scheme-background to-scheme-background w-8 absolute top-0 right-0 bottom-0 lg:hidden pointer-events-none"></div>
+        <div class="section-x-padding py-2 overflow-x-auto">
+          <nav role="navigation">
+            <ul class="flex lg:flex-wrap {% if center_heading %}lg:justify-center{% else %}lg:justify-start{% endif %} whitespace-nowrap -mx-2 lg:-mx-4">
+              {%- for link in linklists[section.settings.linklist].links -%}
+              <li class="inline-block px-2 lg:px-4">
+                {%- if link.active -%}
+                <a class="block hover:text-scheme-accent py-2" href="{{ link.url }}" aria-current="page"><span class="border-b-text border-current">{{ link.title }}</span></a>
+                {%- else -%}
+                <a class="block hover:text-scheme-accent py-2" href="{{ link.url }}"><span class="border-b-transparent border-current">{{ link.title }}</span></a>
+                {%- endif -%}
+              </li>
+              {%- endfor -%}
+            </ul>
+          </nav>
+        </div>
+      </div>
+    {% endif %}
+
+    {% comment %}
+    {% render 'collection-filters', section_color: section_color %}
+    {% endcomment %}
+    {% if show_sort or show_filters %}
+      {%- assign sort_by = collection.sort_by | default: collection.default_sort_by -%}
+      {%- comment -%}
+        Fila de filtros tipo píldora: cada filtro es un <details> con su panel.
+        El JS del tema reemplaza el contenido del form tras cada cambio; el script de abajo
+        recuerda qué píldora estaba abierta y la vuelve a abrir.
+      {%- endcomment -%}
+      <form id="CollectionFiltersForm" @submit.prevent="filterFormSubmit" class="mai-fbar">
+        {%- comment -%}El tipo elegido en las pastillas vive fuera del form: se manda oculto para que ordenar o filtrar no lo pierda.{%- endcomment -%}
+        {%- if mai_by_cat -%}<input type="hidden" name="view" value="categoria" data-mai-view-input>{%- endif -%}
+        {%- if mai_show_chips -%}
+          {%- for v in mai_type_filter.active_values -%}
+            <input type="hidden" name="{{ v.param_name }}" value="{{ v.value | replace: '&amp;', '&' | escape }}">
+          {%- endfor -%}
+        {%- endif -%}
+        {%- liquid
+          assign mai_from = paginate.current_offset | plus: 1
+          assign mai_to = paginate.current_offset | plus: paginate.page_size
+          if mai_to > paginate.items
+            assign mai_to = paginate.items
+          endif
+        -%}
+        <div class="mai-fbar__pills">
+        {% if show_filters %}
+          {%- for filter in collection.filters -%}
+            {%- liquid
+              if mai_show_chips and filter.param_name == 'filter.p.product_type'
+                continue
+              endif
+              assign mai_flabel = filter.label | downcase
+              if mai_gendered and filter.active_values.size == 0
+                if mai_flabel contains 'género' or mai_flabel contains 'genero'
+                  continue
+                endif
+              endif
+              comment
+                Un filtro de lista con una sola opción con productos no filtra nada
+                (p. ej. Género: Mujer o Tipo: Leggings dentro de Leggings): se oculta.
+              endcomment
+              if filter.type == 'list' and filter.param_name != 'filter.v.availability' and filter.active_values.size == 0
+                assign mai_useful = 0
+                for fv in filter.values
+                  if fv.count > 0
+                    assign mai_useful = mai_useful | plus: 1
+                  endif
+                endfor
+                if mai_useful < 2
+                  continue
+                endif
+              endif
+              assign mai_fcount = filter.active_values.size
+              if filter.type == 'price_range'
+                if filter.min_value.value != blank or filter.max_value.value != blank
+                  assign mai_fcount = 1
+                endif
+              endif
+              assign mai_fkey = filter.label | handle
+            -%}
+            <details class="mai-fpill js-filter{% if mai_fcount > 0 %} is-active{% endif %}" data-index="{{ forloop.index }}" data-mai-fpill="{{ mai_fkey }}">
+              <summary class="mai-fpill__btn">
+                {{ filter.label }}{% if mai_fcount > 0 %}<span class="mai-fpill__count">{{ mai_fcount }}</span>{% endif %}
+                <span class="mai-fpill__chev" aria-hidden="true">{% render 'icon-chevron-down' %}</span>
+              </summary>
+              <div class="mai-fpill__panel" data-collection-dropdown>
+                <p class="mai-fpill__title">{{ filter.label }}</p>
+                {%- case filter.type -%}
+                  {%- when 'list' -%}
+                    <ul class="mai-fpill__list">
+                      {%- for filter_value in filter.values -%}
+                        {%- if filter.param_name == 'filter.v.availability' and filter_value.value == '0' and filter_value.active == false -%}{%- continue -%}{%- endif -%}
+                        {%- assign mai_disabled = false -%}
+                        {%- if filter_value.count == 0 and filter_value.active == false -%}{%- assign mai_disabled = true -%}{%- endif -%}
+                        <li>
+                          <input type="checkbox"
+                            class="visually-hidden filter-checkbox custom-input"
+                            name="{{ filter_value.param_name }}"
+                            value="{{ filter_value.value }}"
+                            @input.debounce="filterFormSubmit"
+                            id="Filter-{{ mai_fkey }}-{{ forloop.index }}"
+                            {% if filter_value.active %}checked{% endif %}
+                            {% if mai_disabled %}disabled{% endif %}>
+                          <label for="Filter-{{ mai_fkey }}-{{ forloop.index }}" class="mai-fpill__opt{% if mai_disabled %} is-disabled{% endif %}">
+                            <span class="mai-check" aria-hidden="true"></span>
+                            <span>{{ filter_value.label }}</span>
+                            <span class="mai-fpill__n">{{ filter_value.count }}</span>
+                          </label>
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- when 'price_range' -%}
+                    {%- liquid
+                      assign currencies_using_comma_decimals = 'ANG,ARS,BRL,BYN,BYR,CLF,CLP,COP,CRC,CZK,DKK,EUR,HRK,HUF,IDR,ISK,MZN,NOK,PLN,RON,RUB,SEK,TRY,UYU,VES,VND' | split: ','
+                      assign uses_comma_decimals = false
+                      if currencies_using_comma_decimals contains cart.currency.iso_code
+                        assign uses_comma_decimals = true
+                      endif
+                    -%}
+                    <div class="mai-fpill__price">
+                      <label class="mai-fpill__field">
+                        <span>Desde {{ cart.currency.symbol }}</span>
+                        <input name="{{ filter.min_value.param_name }}"
+                          id="Filter-{{ mai_fkey }}-GTE"
+                          @input.debounce.1000ms="filterFormSubmit"
+                          {%- if filter.min_value.value -%}
+                            {%- if uses_comma_decimals -%}
+                              value="{{ filter.min_value.value | money_without_currency | replace: '.', '' | replace: ',', '.' }}"
+                            {%- else -%}
+                              value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}"
+                            {%- endif -%}
+                          {%- endif %}
+                          type="number" inputmode="numeric" placeholder="0" min="0"
+                          max="{{ filter.range_max | divided_by: 100 | ceil }}">
+                      </label>
+                      <label class="mai-fpill__field">
+                        <span>Hasta {{ cart.currency.symbol }}</span>
+                        <input name="{{ filter.max_value.param_name }}"
+                          id="Filter-{{ mai_fkey }}-LTE"
+                          @input.debounce.1000ms="filterFormSubmit"
+                          {%- if filter.max_value.value -%}
+                            {%- if uses_comma_decimals -%}
+                              value="{{ filter.max_value.value | money_without_currency | replace: '.', '' | replace: ',', '.' }}"
+                            {%- else -%}
+                              value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}"
+                            {%- endif -%}
+                          {%- endif %}
+                          type="number" inputmode="numeric" placeholder="{{ filter.range_max | divided_by: 100 | ceil }}" min="0"
+                          max="{{ filter.range_max | divided_by: 100 | ceil }}">
+                      </label>
+                    </div>
+                {%- endcase -%}
+                <noscript><input class="mai-btn mai-btn--solid" type="submit" value="Aplicar"></noscript>
+              </div>
+            </details>
+          {%- endfor -%}
+          {%- if total_active_values > 0 -%}
+            <a class="mai-fbar__clear" href="{{ collection.url }}?sort_by={{ sort_by }}{% if mai_show_chips %}{% for v in mai_type_filter.active_values %}&{{ v.param_name }}={{ v.value | replace: '&amp;', '&' | url_encode }}{% endfor %}{% endif %}" @click.prevent="clearAllFilters(event)">{{ 'collections.filters.clear' | t }}</a>
+          {%- endif -%}
+        {% endif %}
+        </div>
+
+        <div class="mai-fbar__right">
+          <span class="mai-count visually-hidden" aria-live="polite">{% if paginate.pages > 1 %}{{ mai_from }}–{{ mai_to }} de {% endif %}{{ paginate.items }} {% if paginate.items == 1 %}pieza{% else %}piezas{% endif %}</span>
+          {% if show_sort %}
+            {%- capture mai_sort_labels -%}manual:Destacados|best-selling:Más vendidos|created-descending:Lo más nuevo|price-ascending:Precio: menor a mayor|price-descending:Precio: mayor a menor|title-ascending:Nombre: A–Z|title-descending:Nombre: Z–A{%- endcapture -%}
+            {%- assign mai_sort_pairs = mai_sort_labels | split: '|' -%}
+            {%- assign mai_sort_current = '' -%}
+            {%- for pair in mai_sort_pairs -%}
+              {%- assign kv = pair | split: ':' -%}
+              {%- if kv[0] == sort_by -%}{%- assign mai_sort_current = pair | remove_first: kv[0] | remove_first: ':' -%}{%- endif -%}
+            {%- endfor -%}
+            <span class="mai-fbar__sortlabel" aria-hidden="true">Ordenar por</span>
+            <details class="mai-fpill mai-fpill--sort js-filter" data-index="sort" data-mai-fpill="sort">
+              <summary class="mai-fpill__btn">
+                <span class="mai-fpill__pre">Ordenar por:</span> {% if mai_by_cat %}Por categoría{% else %}{{ mai_sort_current | default: 'Destacados' }}{% endif %}
+                <span class="mai-fpill__chev" aria-hidden="true">{% render 'icon-chevron-down' %}</span>
+              </summary>
+              <div class="mai-fpill__panel" data-collection-dropdown>
+                <p class="mai-fpill__title">Ordenar por</p>
+                <ul class="mai-fpill__list">
+                  {%- for option in collection.sort_options -%}
+                    {%- liquid
+                      assign mai_opt_label = ''
+                      for pair in mai_sort_pairs
+                        assign kv = pair | split: ':'
+                        if kv[0] == option.value
+                          assign mai_opt_label = pair | remove_first: kv[0] | remove_first: ':'
+                        endif
+                      endfor
+                      if mai_opt_label == blank and option.value != sort_by
+                        continue
+                      endif
+                      if mai_opt_label == blank
+                        assign mai_opt_label = option.name
+                      endif
+                    -%}
+                    <li>
+                      <input type="radio"
+                        class="visually-hidden filter-checkbox custom-input"
+                        name="sort_by"
+                        value="{{ option.value | escape }}"
+                        @input.debounce="filterFormSubmit"
+                        id="Sort-{{ option.value | handle }}-{{ forloop.index }}"
+                        {% if option.value == sort_by and mai_by_cat == false %}checked{% endif %}>
+                      <label for="Sort-{{ option.value | handle }}-{{ forloop.index }}" class="mai-fpill__opt">
+                        <span class="mai-radio" aria-hidden="true"></span>
+                        <span>{{ mai_opt_label | escape }}</span>
+                      </label>
+                    </li>
+                  {%- endfor -%}
+                  <li>
+                    <a class="mai-fpill__opt" href="{{ collection.url }}?view=categoria" data-mai-view-cat{% if mai_by_cat %} aria-current="true"{% endif %}>
+                      <span class="mai-radio{% if mai_by_cat %} is-on{% endif %}" aria-hidden="true"></span>
+                      <span>Por categoría</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </details>
+          {% endif %}
+        </div>
+      </form>
+      <script>
+        (function () {
+          if (window.__maiFpills) return;
+          window.__maiFpills = true;
+          // Elegir un orden normal sale de la vista por categoría
+          document.addEventListener('input', function (e) {
+            if (e.target.name !== 'sort_by' || !e.target.form) return;
+            var v = e.target.form.querySelector('[data-mai-view-input]');
+            if (v) v.remove();
+          }, true);
+          // "Por categoría": conserva los filtros actuales y quita el orden
+          document.addEventListener('click', function (e) {
+            var a = e.target.closest('[data-mai-view-cat]');
+            if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+            e.preventDefault();
+            var p = new URLSearchParams(window.location.search);
+            p.delete('sort_by'); p.delete('page'); p.delete('section_id');
+            p.set('view', 'categoria');
+            window.location.href = window.location.pathname + '?' + p.toString();
+          });
+          var openKey = null;
+          // Una sola píldora abierta a la vez; recordar cuál para reabrirla tras el refresco AJAX
+          document.addEventListener('toggle', function (e) {
+            var d = e.target;
+            if (!d.matches || !d.matches('details[data-mai-fpill]')) return;
+            if (d.open) {
+              openKey = d.dataset.maiFpill;
+              document.querySelectorAll('details[data-mai-fpill][open]').forEach(function (o) { if (o !== d) o.open = false; });
+            } else if (openKey === d.dataset.maiFpill && !d.__maiRefresh) {
+              openKey = null;
+            }
+          }, true);
+          // Clic fuera o Escape: cerrar
+          document.addEventListener('click', function (e) {
+            var inside = e.target.closest('details[data-mai-fpill]');
+            // En móvil el fondo oscuro es el ::before del propio <details>: tocarlo también cierra
+            if (inside && e.target !== inside) return;
+            document.querySelectorAll('details[data-mai-fpill][open]').forEach(function (o) { o.open = false; });
+            openKey = null;
+          });
+          document.addEventListener('keyup', function (e) {
+            if (e.key !== 'Escape') return;
+            var o = document.querySelector('details[data-mai-fpill][open]');
+            if (o) { o.open = false; openKey = null; o.querySelector('summary').focus(); }
+          });
+          // Tras reemplazar el form, reabrir la misma píldora
+          var form = document.getElementById('CollectionFiltersForm');
+          if (form) new MutationObserver(function () {
+            if (!openKey) return;
+            var d = form.querySelector('details[data-mai-fpill="' + openKey + '"]');
+            if (d && !d.open) { d.__maiRefresh = true; d.open = true; d.__maiRefresh = false; }
+          }).observe(form, { childList: true });
+        })();
+      </script>
+    {% endif %}
+
+    <div id="CollectionProductGrid">
+      {%- if collection.products.size > 0 and mai_by_cat -%}
+        {%- liquid
+          assign mai_sorted = collection.products | sort_natural: 'title'
+          assign mai_types = collection.products | map: 'type' | uniq | sort_natural
+          assign mai_has_blank = false
+          for t in mai_types
+            if t == blank
+              assign mai_has_blank = true
+            endif
+          endfor
+          assign col_span = grid_cols | divided_by: products_per_row
+          assign col_span_mobile = 2 | divided_by: products_per_row_mobile
+        -%}
+        <ul class="collection-list mai-pgrid mai-pgrid--bycat{% if collection.handle contains 'accesorio' %} mai-pgrid--square{% endif %} grid grid-cols-2 {{ desktop_grid_class }} gap-gutter bg-border">
+          {%- for t in mai_types -%}
+            {%- if t == blank -%}{%- continue -%}{%- endif -%}
+            {%- render 'mai-cat-group', label: t, type: t, products: mai_sorted, section_color: section_color, products_per_row: products_per_row, products_per_row_mobile: products_per_row_mobile, mobile_col_span: mobile_col_span, desktop_col_span: desktop_col_span, col_span: col_span, col_span_mobile: col_span_mobile -%}
+          {%- endfor -%}
+          {%- if mai_has_blank -%}
+            {%- render 'mai-cat-group', label: 'Otros', type: '', products: mai_sorted, section_color: section_color, products_per_row: products_per_row, products_per_row_mobile: products_per_row_mobile, mobile_col_span: mobile_col_span, desktop_col_span: desktop_col_span, col_span: col_span, col_span_mobile: col_span_mobile -%}
+          {%- endif -%}
+        </ul>
+      {%- elsif collection.products.size > 0 -%}
+        <ul class="collection-list mai-pgrid{% if collection.handle contains 'accesorio' %} mai-pgrid--square{% endif %} grid grid-cols-2 {{ desktop_grid_class }} gap-gutter bg-border">
+          {%- for product in collection.products -%}
+            {%- assign counter = counter | plus: 1 -%}
+            <li class="{{ mobile_col_span }} {{ desktop_col_span }} bg-scheme-background text-scheme-text">
+              {%- render 'product-grid-item',
+                  product: product,
+                  section_color: section_color,
+                  products_per_row: products_per_row,
+                  products_per_row_mobile: products_per_row_mobile,
+                  responsive_image_counter: forloop.index
+              -%}
+            </li>
+
+            {%- if show_marquee and marquee_position == 'after_row' and counter == products_per_row -%}
+            <li class="col-span-full" {{ marquee_shopify_attributes }}>
+              <aside>
+                {% render 'marquee' with id, id: section.id, text_size_class: marquee_text_size_class, speed_number: marquee_speed_number, link: marquee_link, text: marquee_text, font: marquee_font, section_color: marquee_section_color, direction: marquee_direction, marquee_repeat_text: marquee_repeat_text %}
+              </aside>
+            </li>
+            {%- endif -%}
+
+            {% if description_position == 'after_row' and collection.description != blank and counter == products_per_row %}
+              <li class="col-span-full">
+                <aside class="bg-scheme-background text-scheme-text section-x-padding py-theme" data-color-scheme="{{ description_color }}">
+                  <div class="rte">{{ collection.description }}</div>
+                </aside>
+              </li>
+            {% endif %}
+          {%- endfor -%}
+          {%- liquid
+            assign items_on_last_row = counter | modulo: products_per_row
+            assign col_span = grid_cols | divided_by: products_per_row
+            assign placeholder_width = products_per_row | minus: items_on_last_row | times: col_span
+            assign items_on_last_row_mobile = counter | modulo: products_per_row_mobile
+            assign col_span_mobile = 2 | divided_by: products_per_row_mobile 
+            assign placeholder_width_mobile = products_per_row_mobile | minus: items_on_last_row_mobile | times: col_span_mobile
+          -%}
+          {%- if items_on_last_row != 0 -%}
+            <li class="none absolute lg:static lg:block lg:col-span-{{ placeholder_width }} bg-scheme-background" aria-hidden="true" role="presentation"></li>
+          {%- endif -%}
+          {%- if items_on_last_row_mobile != 0 -%}
+            <li class="block lg:none lg:absolute col-span-{{ placeholder_width_mobile }} bg-scheme-background" aria-hidden="true" role="presentation"></li>
+          {%- endif -%}
+        </ul>
+      {%- else -%}
+        <div class="mai-empty section-x-padding">
+          {%- capture mai_clear_url -%}{{ collection.url }}{% if collection.sort_by != blank %}?sort_by={{ collection.sort_by }}{% endif %}{%- endcapture -%}
+          {%- render 'mai-empty-state',
+            size: 'page',
+            title: 'Nada por aquí',
+            text: 'No encontramos nada con esos filtros. Quita alguno o date una vuelta por todo el swag.',
+            bubble: '¿Y la ropa?',
+            primary_label: 'Quitar filtros',
+            primary_url: mai_clear_url,
+            secondary_label: 'Ver todo el swag',
+            secondary_url: routes.all_products_collection_url
+          -%}
+        </div>
+      {%- endif -%}
+      {% if paginate.pages > 1 %}
+        {% render 'pagination' with paginate, paginate: paginate, section_color: section_color %}
+      {% endif %}
+    </div>
+
+    {%- liquid
+      assign show_description_bottom = false
+      if description_position == 'bottom' and collection.description != blank
+        assign show_description_bottom = true
+      elsif description_position == 'after_row' and collection.products.size < products_per_row and collection.description != blank
+        assign show_description_bottom = true
+      endif
+    -%}
+
+    {% if show_description_bottom %}
+      <div class="bg-scheme-background text-scheme-text section-x-padding py-theme border-t-grid border-grid-color" data-color-scheme="{{ description_color }}">
+        <div class="rte">{{ collection.description }}</div>
+      </div>
+    {% endif %}
+  </section>
+{% endpaginate %}
+
+{%- if section.settings.override_header_footer_color_scheme -%}
+  {%- render 'header-footer-color-scheme-override', section_color: section_color -%}
+{%- endif -%}
+
+
+{% schema %}
+  {
+    "name": "Collection",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "hide_title",
+        "label": "Hide title"
+      },
+      {
+        "type": "header",
+        "content": "Image"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_image",
+        "label": "Show collection image"
+      },
+      {
+        "type": "checkbox",
+        "id": "indent_image",
+        "label": "Indent image",
+        "default": false
+      },
+      {
+        "type": "select",
+        "id": "crop",
+        "label": "Crop image",
+        "options": [
+          {
+            "value": "0",
+            "label": "No crop"
+          },
+          {
+            "value": "0.8",
+            "label": "Portrait"
+          },
+          {
+            "value": "1",
+            "label": "Square"
+          },
+          {
+            "value": "1.3",
+            "label": "Landscape"
+          },
+          {
+            "value": "2.39",
+            "label": "Super wide"
+          },
+          {
+            "value": "4.0",
+            "label": "Letterbox"
+          }
+        ],
+        "default": "1.3"
+      },
+      {
+        "type": "select",
+        "id": "image_size",
+        "label": "Image size on desktop",
+        "options": [
+          { "value": "one-third", "label": "One third"},
+          { "value": "one-half", "label": "One half"},
+          { "value": "three-fifths", "label": "Three fifths"},
+          { "value": "two-thirds", "label": "Two thirds"},
+          { "value": "full-width", "label": "Full width"}
+        ],
+        "default":   "one-half"
+      },
+      {
+        "type": "header",
+        "content": "Description"
+      },
+      {
+        "type": "select",
+        "id": "description_position",
+        "label": "Description position",
+        "default": "under_title",
+        "options": [
+          {
+            "value": "under_title",
+            "label": "Under title"
+          },
+          {
+            "value": "after_row",
+            "label": "After first row"
+          },
+          {
+            "value": "bottom",
+            "label": "Bottom of page"
+          }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "description_color_scheme",
+        "label": "Description color scheme",
+        "options": [
+            { "value": "primary", "label": "Primary"},
+            { "value": "secondary", "label": "Secondary"},
+            { "value": "tertiary", "label": "Tertiary"}
+        ],
+        "default":   "primary",
+        "info": "Only applies when after first row or bottom of page"
+      },
+      {
+        "type": "header",
+        "content": "Products"
+      },
+      {
+        "type": "range",
+        "id": "grid",
+        "label": "Products per row",
+        "min": 2,
+        "max": 5,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "type": "range",
+        "id": "rows",
+        "label": "Rows",
+        "min": 1,
+        "max": 8,
+        "step": 1,
+        "default": 2
+      },
+      {
+        "type": "select",
+        "id": "grid_mobile",
+        "label": "Products per row - mobile",
+        "options": [
+            { "value": "1", "label": "1"},
+            { "value": "2", "label": "2"}
+        ],
+        "default":   "1"
+      },
+      {
+        "type":      "header",
+        "content":   "Filtering and Sorting"
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_filtering",
+        "label": "Enable filtering",
+        "info": "[Customize filters](/admin/menus)"
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_sorting",
+        "label": "Enable sorting"
+      },
+      {
+        "type": "link_list",
+        "id": "linklist",
+        "label": "Collection menu",
+        "info": "This menu won't show dropdown items"
+      },
+      {
+        "type": "checkbox",
+        "id": "capitalize_filters",
+        "label": "Capitalize labels"
+      },
+      {
+        "type":      "header",
+        "content":   "Color"
+      },
+      {
+        "type": "select",
+        "id": "color_scheme",
+        "label": "Color scheme",
+        "options": [
+            { "value": "primary", "label": "Primary"},
+            { "value": "secondary", "label": "Secondary"},
+            { "value": "tertiary", "label": "Tertiary"}
+        ],
+        "default":   "primary"
+      },
+      {
+        "type": "checkbox",
+        "id": "override_header_footer_color_scheme",
+        "label": "Use this color scheme for header and footer",
+        "info": "This will only apply to the collection template",
+        "default": false
+      }
+    ],
+    "blocks": [
+      {
+        "type": "marquee",
+        "name": "Marquee",
+        "limit": 1,
+        "settings": [
+          {
+            "type": "select",
+            "id": "position",
+            "label": "Position",
+            "default": "top",
+            "options": [
+              {
+                "value": "top",
+                "label": "Top"
+              },
+              {
+                "value": "under_title",
+                "label": "Under title"
+              },
+              {
+                "value": "after_row",
+                "label": "After first row"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "id": "text",
+            "label": "Text",
+            "default": "Use this text to share information about your brand with your customers. Describe a product, share announcements, or welcome customers to your store."
+          },
+          {
+            "type": "checkbox",
+            "id": "repeat_text",
+            "default": true,
+            "label": "Repeat text",
+            "info": "Automatically repeat text to create an infinity effect."
+          },
+          {
+            "type": "url",
+            "id": "link",
+            "label": "Link"
+          },
+          {
+            "type": "select",
+            "id": "text_size",
+            "label": "Text size",
+            "options": [
+              { "value": "text-sm", "label": "S"},
+              { "value": "text-base", "label": "M"},
+              { "value": "text-lg", "label": "L"},
+              { "value": "text-xl", "label": "XL"},
+              { "value": "text-2xl", "label": "2XL"},
+              { "value": "text-2xl lg:text-3xl", "label": "2XL / desktop 3XL"},
+              { "value": "text-2xl lg:text-4xl", "label": "2XL / desktop 4XL"},
+              { "value": "text-2xl lg:text-5xl", "label": "2XL / desktop 5XL" },
+              { "value": "text-2xl lg:text-6xl", "label": "2XL / desktop 6XL" },
+              { "value": "text-2xl lg:text-7xl", "label": "2XL / desktop 7XL" }
+            ],
+            "default":   "text-base"
+          },
+          {
+            "type": "select",
+            "id": "font",
+            "label": "Font",
+            "options": [
+              {
+                "value": "heading",
+                "label": "Heading"
+              },
+              {
+                "value": "body",
+                "label": "Body"
+              }
+            ],
+            "default": "body"
+          },
+          {
+            "type": "range",
+            "id": "speed",
+            "min": 20,
+            "max": 300,
+            "step": 10,
+            "label": "Speed",
+            "default": 200
+          },
+          {
+            "type": "select",
+            "id": "direction",
+            "label": "Direction",
+            "options": [
+                { "value": "", "label": "Right to left"},
+                { "value": "reverse", "label": "Left to right"}
+            ],
+            "default":   ""
+          },
+          {
+            "type":      "header",
+            "content":   "Color"
+          },
+          {
+            "type": "select",
+            "id": "color_scheme",
+            "label": "Color scheme",
+            "options": [
+                { "value": "primary", "label": "Primary"},
+                { "value": "secondary", "label": "Secondary"},
+                { "value": "tertiary", "label": "Tertiary"}
+            ],
+            "default":   "secondary"
+          }
+        ]
+      }
+    ]
+  }
+{% endschema %}
+{% comment %}
+
+This file has been rewritten to preserve the original behavior.
+
+---
+Changes:
+- from: |-
+    {% render 'marquee' with
+        id: section.id
+        text_size_class: marquee_text_size_class,
+        speed_number: marquee_speed_number,
+        link: marquee_link,
+        text: marquee_text,
+        font: marquee_font,
+        section_color: marquee_section_color,
+        direction: marquee_direction,
+        marquee_repeat_text: marquee_repeat_text
+      %}
+  to: "{% render 'marquee' with id, id: section.id, text_size_class: marquee_text_size_class,
+    speed_number: marquee_speed_number, link: marquee_link, text: marquee_text, font:
+    marquee_font, section_color: marquee_section_color, direction: marquee_direction,
+    marquee_repeat_text: marquee_repeat_text %}"
+  position: 3920..4214
+- from: |-
+    {% render 'image-crop' with
+                  image: collection.image,
+                  ratio: ratio
+                %}
+  to: "{% render 'image-crop' with image, image: collection.image, ratio: ratio %}"
+  position: 5141..5216
+- from: |-
+    {% render 'marquee' with
+            id: section.id
+            text_size_class: marquee_text_size_class,
+            speed_number: marquee_speed_number,
+            link: marquee_link,
+            text: marquee_text,
+            font: marquee_font,
+            section_color: marquee_section_color,
+            direction: marquee_direction,
+            marquee_repeat_text: marquee_repeat_text
+          %}
+  to: "{% render 'marquee' with id, id: section.id, text_size_class: marquee_text_size_class,
+    speed_number: marquee_speed_number, link: marquee_link, text: marquee_text, font:
+    marquee_font, section_color: marquee_section_color, direction: marquee_direction,
+    marquee_repeat_text: marquee_repeat_text %}"
+  position: 6189..6483
+- from: |-
+    {% render 'marquee' with
+                      id: section.id
+                      text_size_class: marquee_text_size_class,
+                      speed_number: marquee_speed_number,
+                      link: marquee_link,
+                      text: marquee_text,
+                      font: marquee_font,
+                      section_color: marquee_section_color,
+                      direction: marquee_direction,
+                      marquee_repeat_text: marquee_repeat_text
+                    %}
+  to: "{% render 'marquee' with id, id: section.id, text_size_class: marquee_text_size_class,
+    speed_number: marquee_speed_number, link: marquee_link, text: marquee_text, font:
+    marquee_font, section_color: marquee_section_color, direction: marquee_direction,
+    marquee_repeat_text: marquee_repeat_text %}"
+  position: 21265..21559
+- from: "{% render 'pagination' with paginate: paginate, section_color: section_color
+    %}"
+  to: "{% render 'pagination' with paginate, paginate: paginate, section_color: section_color
+    %}"
+  position: 23322..23411
+{% endcomment %}

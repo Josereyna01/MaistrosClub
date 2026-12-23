@@ -1,0 +1,64 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "00baf07a-a787-4465-865c-b9f3bc016910": {
+      "type": "image-with-text-overlay",
+      "custom_css": [
+        "@media (min-width: 600px) and (max-width: 1023px) {.font-heading {font-size: 4rem; } .p-4 {padding-bottom: 4rem; }}"
+      ],
+      "settings": {
+        "image": "shopify://shop_images/MAI_Tienda-Banner_DESKTOP.jpg",
+        "image_mobile": "shopify://shop_images/MAI_Tienda-Banner_MOVIL.jpg",
+        "indent_image": false,
+        "height": "natural",
+        "title": "Bienvenidos los maletas",
+        "heading_size": "text-2xl lg:text-5xl",
+        "text": "<p>Ropa y accesorios para el deportista relajado. Inspirados en la Baja y en quienes se ven frescos en la banca y en la cancha.</p>",
+        "content_position": "justify-center items-center text-center",
+        "content_width_desktop": "lg:w-2/3",
+        "text_color": "tertiary",
+        "background_color": "primary",
+        "cta_link": "",
+        "cta_text": "",
+        "cta_style": "link"
+      }
+    },
+    "main": {
+      "type": "main-collection",
+      "custom_css": [
+        "nav li {text-transform: uppercase;}",
+        "#filterToggle svg, [x-ref=sort] svg {width: 12px;}"
+      ],
+      "settings": {
+        "hide_title": false,
+        "show_image": false,
+        "indent_image": false,
+        "crop": "0.8",
+        "image_size": "two-thirds",
+        "description_position": "under_title",
+        "description_color_scheme": "primary",
+        "grid": 4,
+        "rows": 7,
+        "grid_mobile": "2",
+        "enable_filtering": true,
+        "enable_sorting": true,
+        "linklist": "",
+        "capitalize_filters": false,
+        "color_scheme": "primary",
+        "override_header_footer_color_scheme": false
+      }
+    }
+  },
+  "order": [
+    "00baf07a-a787-4465-865c-b9f3bc016910",
+    "main"
+  ]
+}

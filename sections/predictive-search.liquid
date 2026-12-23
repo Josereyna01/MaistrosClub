@@ -1,0 +1,145 @@
+{% comment %}theme-check-disable MissingTemplate{% endcomment %}
+{%- comment -%}
+  Resultados de la búsqueda predictiva del header (Maistros).
+  Lo pide theme.js con section_id=predictive-search y lo inyecta en el panel del buscador.
+  Conserva ids, roles y aria-selected; el JS sólo depende de #shopify-section-predictive-search
+  y #predictive-search-count.
+{%- endcomment -%}
+{%- if predictive_search.performed -%}
+  {%- liquid
+    assign res = predictive_search.resources
+    if res.products.size > 0
+      assign results = true
+    endif
+    if res.queries.size > 0 or res.collections.size > 0 or res.articles.size > 0 or res.pages.size > 0
+      assign results = true
+      assign aside = true
+    endif
+  -%}
+
+  <div id="predictive-search-results" class="mai-ps{% if aside %} mai-ps--aside{% endif %}" data-color-scheme="primary">
+    <template x-if="loading">
+      <div class="mai-ps__loading">
+        <div class="w-6 h-6"><div class="loading"></div></div>
+      </div>
+    </template>
+
+    {%- if results -%}
+      <div class="mai-ps__body" :class="{'opacity-100': !loading, 'opacity-0': loading }">
+        {%- if aside -%}
+          <div class="mai-ps__aside">
+            {%- if res.queries.size > 0 -%}
+              <div class="mai-ps__group">
+                <h2 class="mai-ps__label">{{- 'general.search.suggestions' | t -}}</h2>
+                <ul class="mai-ps__chips" role="listbox">
+                  {%- for query in res.queries -%}
+                    <li id="predictive-search-option-query-{{ forloop.index }}" class="query-suggestion" role="option" aria-selected="false" data-search-option>
+                      <a class="mai-ps__chip" href="{{ query.url }}" aria-label="{{ query.text | escape }}">{{ query.styled_text }}</a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+
+            {%- if res.collections.size > 0 -%}
+              <div class="mai-ps__group">
+                <h2 class="mai-ps__label">{{- 'general.search.collections' | t -}}</h2>
+                <ul id="predictive-search-results-collections-list" class="mai-ps__chips" role="listbox">
+                  {%- for collection in res.collections -%}
+                    <li id="predictive-search-option-collection-{{ forloop.index }}" role="option" aria-selected="false" data-search-option>
+                      <a class="mai-ps__chip mai-ps__chip--title" href="{{ collection.url }}">{{ collection.title }}</a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+
+            {%- if res.pages.size > 0 -%}
+              <div class="mai-ps__group">
+                <h2 class="mai-ps__label">{{- 'general.search.pages' | t -}}</h2>
+                <ul id="predictive-search-results-pages-list" class="mai-ps__links" role="listbox">
+                  {%- for page in res.pages -%}
+                    <li id="predictive-search-option-pages-{{ forloop.index }}" role="option" aria-selected="false" data-search-option>
+                      <a class="mai-ps__link" href="{{ page.url }}">{{ page.title }}</a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+
+            {%- if res.articles.size > 0 -%}
+              <div class="mai-ps__group">
+                <h2 class="mai-ps__label">{{- 'general.search.articles' | t -}}</h2>
+                <ul id="predictive-search-results-articles-list" class="mai-ps__links" role="listbox">
+                  {%- for article in res.articles -%}
+                    <li id="predictive-search-option-articles-{{ forloop.index }}" role="option" aria-selected="false" data-search-option>
+                      <a class="mai-ps__article" href="{{ article.url }}">
+                        {%- if article.image != blank -%}
+                          <span class="mai-ps__thumb">{%- render 'image-crop' with image, image: article.image, ratio: 1 -%}</span>
+                        {%- endif -%}
+                        <span>
+                          <span class="mai-ps__link">{{ article.title }}</span>
+                          <span class="mai-ps__date">{{ article.published_at | time_tag: format: 'month_day_year' }}</span>
+                        </span>
+                      </a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- if res.products.size > 0 -%}
+          <div class="mai-ps__main">
+            <h2 class="mai-ps__label">{{- 'general.search.products' | t -}}</h2>
+            <ul id="predictive-search-results-list" class="mai-pgrid mai-ps__products" role="listbox" aria-label="{{ 'general.search.products' | t }}">
+              {%- for product in res.products limit: 8 -%}
+                <li id="predictive-search-option-{{ forloop.index }}" role="option" aria-selected="false" data-search-option>
+                  {%- render 'product-grid-item',
+                    product: product,
+                    section_color: 'primary',
+                    products_per_row: 4,
+                    products_per_row_mobile: 2,
+                    responsive_image_counter: forloop.index
+                  -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div
+        :class="{ 'opacity-0 pointer-events-none' : loading }"
+        class="predictive-search__option mai-ps__footer"
+        id="predictive-search-option-search-keywords"
+        role="option"
+        data-search-option
+      >
+        <button class="mai-btn mai-btn--solid">
+          {{- 'general.search.view_all' | t -}}
+        </button>
+      </div>
+    {%- else -%}
+      <div class="mai-ps__empty">
+        <p class="mai-ps__empty-title">Nada por aquí</p>
+        <p class="mai-ps__empty-text">{{ 'general.search.no_results' | t: terms: predictive_search.terms }}</p>
+      </div>
+    {%- endif -%}
+  </div>
+
+  <span class="hidden" id="predictive-search-count">
+    {%- if search.results_count == 0 -%}
+      {{- 'general.search.no_results' | t: terms: predictive_search.terms -}}
+    {%- else -%}
+      {{-
+      'general.search.results_with_count'
+      | t:
+      terms: predictive_search.terms,
+      count: res.products.size
+      -}}
+    {%- endif -%}
+  </span>
+{%- endif -%}
+{% comment %}theme-check-enable MissingTemplate{% endcomment %}

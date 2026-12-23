@@ -1,0 +1,252 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-list-collections",
+      "settings": {
+        "show_title": true,
+        "eyebrow": "Catálogo",
+        "title": "Por dónde empiezas",
+        "subtitle": "Todo el swag, ordenadito.",
+        "grid_title": "Por categoría",
+        "color_scheme": "primary",
+        "override_header_footer_color_scheme": false
+      },
+      "blocks": {
+        "col_1": {
+          "type": "collection",
+          "settings": {
+            "collection": "mujeres",
+            "featured": true,
+            "label": "Mujeres",
+            "caption": "Lo más top fuera y dentro de la cancha"
+          }
+        },
+        "col_2": {
+          "type": "collection",
+          "settings": {
+            "collection": "hombres",
+            "featured": true,
+            "label": "Hombres",
+            "caption": "Luciendo siempre frescos donde sea"
+          }
+        },
+        "col_3": {
+          "type": "collection",
+          "settings": {
+            "collection": "accesorios",
+            "featured": true,
+            "label": "Accesorios",
+            "caption": "Gorras, lentes y el toque final"
+          }
+        },
+        "col_4": {
+          "type": "collection",
+          "settings": {
+            "collection": "ofertas",
+            "featured": false,
+            "label": "Ofertas",
+            "caption": ""
+          }
+        },
+        "col_5": {
+          "type": "collection",
+          "settings": {
+            "collection": "polos",
+            "featured": false,
+            "label": "Polos hombre",
+            "caption": ""
+          }
+        },
+        "col_6": {
+          "type": "collection",
+          "settings": {
+            "collection": "polos-1",
+            "featured": false,
+            "label": "Polos mujer",
+            "caption": ""
+          }
+        },
+        "col_7": {
+          "type": "collection",
+          "settings": {
+            "collection": "camisetas-1",
+            "featured": false,
+            "label": "Camisetas",
+            "caption": ""
+          }
+        },
+        "col_8": {
+          "type": "collection",
+          "settings": {
+            "collection": "sudaderas-hoodies",
+            "featured": false,
+            "label": "Sudaderas & hoodies",
+            "caption": ""
+          }
+        },
+        "col_9": {
+          "type": "collection",
+          "settings": {
+            "collection": "pantalones",
+            "featured": false,
+            "label": "Pantalones",
+            "caption": ""
+          }
+        },
+        "col_10": {
+          "type": "collection",
+          "settings": {
+            "collection": "shorts-h",
+            "featured": false,
+            "label": "Shorts hombre",
+            "caption": ""
+          }
+        },
+        "col_11": {
+          "type": "collection",
+          "settings": {
+            "collection": "leggings",
+            "featured": false,
+            "label": "Leggings",
+            "caption": ""
+          }
+        },
+        "col_12": {
+          "type": "collection",
+          "settings": {
+            "collection": "tops-1",
+            "featured": false,
+            "label": "Tops deportivos",
+            "caption": ""
+          }
+        },
+        "col_13": {
+          "type": "collection",
+          "settings": {
+            "collection": "faldas",
+            "featured": false,
+            "label": "Faldas",
+            "caption": ""
+          }
+        },
+        "col_14": {
+          "type": "collection",
+          "settings": {
+            "collection": "vestidos",
+            "featured": false,
+            "label": "Vestidos",
+            "caption": ""
+          }
+        },
+        "col_15": {
+          "type": "collection",
+          "settings": {
+            "collection": "shorts",
+            "featured": false,
+            "label": "Shorts mujer",
+            "caption": ""
+          }
+        },
+        "col_16": {
+          "type": "collection",
+          "settings": {
+            "collection": "gorras",
+            "featured": false,
+            "label": "Gorras",
+            "caption": ""
+          }
+        },
+        "col_17": {
+          "type": "collection",
+          "settings": {
+            "collection": "lentes-2025",
+            "featured": false,
+            "label": "Lentes",
+            "caption": ""
+          }
+        },
+        "col_18": {
+          "type": "collection",
+          "settings": {
+            "collection": "pelotas",
+            "featured": false,
+            "label": "Pelotas",
+            "caption": ""
+          }
+        },
+        "col_19": {
+          "type": "collection",
+          "settings": {
+            "collection": "guantes-de-golf",
+            "featured": false,
+            "label": "Guantes de golf",
+            "caption": ""
+          }
+        },
+        "col_20": {
+          "type": "collection",
+          "settings": {
+            "collection": "grips",
+            "featured": false,
+            "label": "Grips",
+            "caption": ""
+          }
+        },
+        "col_21": {
+          "type": "collection",
+          "settings": {
+            "collection": "green-edition",
+            "featured": false,
+            "label": "Green Edition",
+            "caption": ""
+          }
+        },
+        "col_22": {
+          "type": "collection",
+          "settings": {
+            "collection": "maistros-essentials",
+            "featured": false,
+            "label": "Essentials",
+            "caption": ""
+          }
+        }
+      },
+      "block_order": [
+        "col_1",
+        "col_2",
+        "col_3",
+        "col_4",
+        "col_5",
+        "col_6",
+        "col_7",
+        "col_8",
+        "col_9",
+        "col_10",
+        "col_11",
+        "col_12",
+        "col_13",
+        "col_14",
+        "col_15",
+        "col_16",
+        "col_17",
+        "col_18",
+        "col_19",
+        "col_20",
+        "col_21",
+        "col_22"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
